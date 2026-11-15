@@ -60,6 +60,9 @@
   top: 0;
   z-index: 2;
 }
+.section-rail.scope:has(> .section-toggle[aria-expanded='true']) {
+  z-index: 5;
+}
 
 /* Directories place the selector in their existing toolbar on wide screens. */
 .tab-workspace.overlay.scope {
