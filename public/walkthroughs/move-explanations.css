@@ -1,0 +1,53 @@
+/* Shared reading order; diagrams and controls retain their algorithm-owned layouts. */
+.move-explanation {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  line-height: 1.55;
+  font-size: 13px;
+  min-width: 0;
+}
+.move-explanation > div {
+  min-width: 0;
+}
+.move-explanation dt {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--theme-ink-muted, #aeb0be);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.move-explanation dd {
+  margin: 0;
+  color: var(--theme-ink, #e4e5ec);
+  overflow-wrap: anywhere;
+}
+.move-pitfall {
+  margin-top: 10px;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.move-pitfall summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 7px;
+  color: var(--theme-ink-blue, #9cc8ff);
+}
+.move-pitfall p {
+  margin: 5px 0 0;
+}
+.move-pitfall summary:focus-visible {
+  outline: 2px solid var(--theme-ink-blue, #9cc8ff);
+  outline-offset: 3px;
+}
+
+/* Keep each explanation in the same scene as the values it describes. */
+.history-scene { min-width: 0; }
+.history-scene .history-reason,
+.history-scene .history-description { margin-top: 8px; }
+.scene-reason { margin-bottom: 12px; text-align: left; }
+
+@media (min-width: 751px) {
+  body:not(.embedded) .ledger .row { grid-template-columns: 90px minmax(0, 1fr); }
+}

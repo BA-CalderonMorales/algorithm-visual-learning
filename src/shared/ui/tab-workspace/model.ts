@@ -7,8 +7,3 @@ export function headerOffset() {
     )
   );
 }
-export function revealWorkspace(host: HTMLElement | null) {
-  if (!host) return;
-  const top = host.getBoundingClientRect().top + window.scrollY - headerOffset();
-  if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
-}

@@ -70,7 +70,6 @@
 .growth-chart-wrap.scope {
   position: relative;
   width: 100%;
-  height: clamp(220px, 34vh, 330px);
   min-width: 0;
   padding: 10px 12px 7px;
   border: 1px solid var(--theme-border, #383b45);
@@ -238,4 +237,25 @@
   .growth-key.scope {
     grid-template-columns: 1fr;
   }
+}
+
+.growth-assumptions.scope {
+  margin-top: 16px;
+}
+.growth-assumptions > :global(summary).scope {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+}
+
+.growth-insight.scope {
+  grid-column: 1 / -1;
+  padding: 0 12px;
+  background: var(--theme-surface-1, #191a20);
+}
+
+.growth-plot.scope {
+  position: relative;
+  height: clamp(220px, 34vh, 330px);
+  min-width: 0;
 }

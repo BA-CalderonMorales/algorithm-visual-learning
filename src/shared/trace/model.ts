@@ -1,6 +1,8 @@
+import type { MoveExplanation } from './explanation.ts';
 export interface TraceScene {
   title: string;
   why: string;
+  explanation?: MoveExplanation;
   lines: number[];
   rows: { label: string; values: (string | number)[]; active?: number[]; settled?: number[]; group?: number[] }[];
   variables: Record<string, string | number>;

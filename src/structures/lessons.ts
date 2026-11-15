@@ -1,3 +1,6 @@
+import { linearLessons } from './linear-lessons.ts';
+import { treeLessons } from './tree-lessons.ts';
+import { btreeLessons } from './btree-lessons.ts';
 const build = (id, title, question, idea, anchor, flow, facts, caution, example, checks) => ({
   id,
   domain: 'structures',
@@ -22,6 +25,9 @@ const build = (id, title, question, idea, anchor, flow, facts, caution, example,
   checks: checks.map(([question, answer]) => ({ question, answer })),
 });
 export const lessons = {
+  ...linearLessons,
+  ...treeLessons,
+  ...btreeLessons,
   'list-adt': build(
     'list-adt',
     'The List ADT',

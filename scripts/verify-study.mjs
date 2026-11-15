@@ -93,7 +93,14 @@ try {
             assert.ok(Number(await page.getByLabel('Seek animation', { exact: true }).inputValue()) > 0.3);
           }
         }
-        if (tab.id === 'visualize' && lesson.domain === 'structures') {
+        if (tab.id === 'visualize' && lesson.trace) {
+          const trace = page.getByRole('region', { name: 'Interactive structure walkthrough' });
+          await trace.getByRole('button', { name: 'Next change →', exact: true }).click();
+          await trace.getByText(/^Step 2 \/ /).waitFor();
+          await trace.getByRole('button', { name: 'Restart', exact: true }).click();
+          await trace.getByText(/^Step 1 \/ /).waitFor();
+        }
+        if (tab.id === 'visualize' && lesson.domain === 'structures' && !lesson.trace) {
           assert.equal(await page.locator('.code-workbench').count(), 1);
           assert.equal(await page.locator('.animation-disclosure').count(), 0);
           assert.equal(

@@ -1,5 +1,6 @@
 import { onMount, tick, untrack } from 'svelte';
 import { parseValues } from '../../trace/model.ts';
+import { describeTraceMove } from './explanations.ts';
 export function createViewModel(props) {
   let raw = $state(props().definition.input ?? '8, 3, 6, 2, 5');
   let variant = $state(props().definition.variants?.[0]?.id ?? 'default');
@@ -23,6 +24,7 @@ export function createViewModel(props) {
   const nodeSpacing = $derived(props().definition.followPointer ? (groupValues[1] === 'double' ? 124 : 108) : 90);
   const nodeTop = props().definition.followPointer ? 58 : 40;
   const current = $derived(trace.scenes[index]);
+  const explanation = $derived(describeTraceMove(trace, index));
   const diagramDescription = $derived.by(() => {
     const rows = current.rows
       .map((row) => `${row.label}: ${row.values.length ? row.values.join(', ') : 'empty'}.`)
@@ -57,6 +59,7 @@ export function createViewModel(props) {
     }
   });
   const next = $derived(trace.scenes[index + 1]);
+  const nextExplanation = $derived(next ? describeTraceMove(trace, index + 1) : null);
   const choices = $derived.by(() => {
     if (!next) return [];
     if (next.question) return next.question.choices;
@@ -186,6 +189,12 @@ export function createViewModel(props) {
     };
   });
   return {
+    get explanation() {
+      return explanation;
+    },
+    get nextExplanation() {
+      return nextExplanation;
+    },
     get diagramDescription() {
       return diagramDescription;
     },

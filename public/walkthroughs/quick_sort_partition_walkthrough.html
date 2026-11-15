@@ -1,245 +1,20 @@
 <div id="quick-sort-walkthrough">
-  <style>
-    html, body { margin: 0; min-height: 100%; height: 100%; overflow: hidden; background: var(--theme-surface-1, #18181b); }
-    #quick-sort-walkthrough {
-      --foreground: var(--theme-ink, #f4f4f5);
-      --muted-foreground: var(--theme-ink-muted, #a1a1aa);
-      --muted: var(--theme-surface-2, #27272a);
-      --border: var(--theme-border, #52525b);
-      --viz-series-1: #60a5fa;
-      --viz-series-2: #34d399;
-      --viz-series-3: #fb923c;
-      color: var(--foreground);
-      background: var(--theme-surface-1, #18181b);
-      font-family: Arial, sans-serif;
-      width: 100%;
-      max-width: none;
-      min-height: 100vh;
-      position: relative;
-      height: 100vh;
-      padding: 28px 36px;
-      margin: 0;
-      border: 1px solid var(--border);
-      box-sizing: border-box;
-    }
-    #quick-sort-walkthrough .title { font-size: clamp(20px, 2vw, 30px); font-weight: 500; margin-bottom: 8px; }
-    #quick-sort-walkthrough .complexity { color: var(--muted-foreground); font-size: 12px; line-height: 1.4; margin: 0 0 8px; }
-    #quick-sort-walkthrough .step { color: var(--muted-foreground); margin-bottom: 18px; }
-    #quick-sort-walkthrough #qs-detail { display: none; }
-    #quick-sort-walkthrough .array { display: flex; justify-content: center; align-self: center; gap: clamp(8px, 1.5vw, 18px); align-items: end; flex-wrap: nowrap; margin: 0 auto; }
-    #quick-sort-walkthrough .item { width: clamp(48px, 5vw, 76px); flex: 0 0 clamp(48px, 5vw, 76px); text-align: center; }
-    #quick-sort-walkthrough .box { width: 100%; height: clamp(48px, 5vw, 76px); box-sizing: border-box; display: grid; place-items: center; padding: 0; background: var(--muted); border: 2px solid var(--border); font-size: clamp(20px, 2.4vw, 34px); transition: transform .25s ease, background .25s ease, border-color .25s ease; }
-    #quick-sort-walkthrough .index { font-size: 11px; color: var(--muted-foreground); margin-top: 4px; }
-    #quick-sort-walkthrough .tag { font-size: 11px; min-height: 16px; color: var(--muted-foreground); }
-    #quick-sort-walkthrough .pivot .box { background: color-mix(in srgb, var(--viz-series-1) 22%, var(--muted)); }
-    #quick-sort-walkthrough .focus .box { background: color-mix(in srgb, var(--viz-series-2) 22%, var(--muted)); }
-    #quick-sort-walkthrough .swap .box { background: color-mix(in srgb, var(--viz-series-3) 22%, var(--muted)); }
-    #quick-sort-walkthrough .message { display: none; }
-    #quick-sort-walkthrough .controls { position: absolute; top: 24px; right: 32px; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 0; background: color-mix(in srgb, var(--muted) 78%, var(--theme-surface-1, #18181b)); box-shadow: 0 8px 24px rgba(0,0,0,.22); }
-    #quick-sort-walkthrough button { font: inherit; padding: 9px 14px; margin: 0; border: 1px solid var(--border); border-radius: 0; background: var(--theme-surface-2, #303036); color: var(--foreground); cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
-    #quick-sort-walkthrough button:hover:not(:disabled) { background: var(--theme-surface-3, #3f3f46); border-color: var(--viz-series-1); transform: translateY(-1px); }
-    #quick-sort-walkthrough button:disabled { cursor: default; }
-    #quick-sort-walkthrough button:disabled { opacity: .45; }
-    #quick-sort-walkthrough .history { margin: 18px 0; padding-left: 0; list-style: none; color: var(--muted-foreground); }
-    #quick-sort-walkthrough .history-row { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 4px; margin: 14px 0; }
-    #quick-sort-walkthrough .history-description { color: var(--muted-foreground); font-size: 13px; }
-    #quick-sort-walkthrough .history-row.current .history-description { color: var(--foreground); }
-    #quick-sort-walkthrough .history-array { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; margin-left: 0; }
-    #quick-sort-walkthrough .history-cell { width: 42px; height: 42px; flex: 0 0 42px; box-sizing: border-box; display: grid; place-items: center; padding: 0; text-align: center; border: 1px solid var(--border); background: var(--muted); font-size: 18px; }
-    #quick-sort-walkthrough .history-index { width: 42px; flex: 0 0 42px; text-align: center; font-size: 11px; color: var(--muted-foreground); }
-    #quick-sort-walkthrough .history-stack { display: flex; flex-direction: column; gap: 2px; }
-    #quick-sort-walkthrough .history-row.current .history-cell { border-color: var(--viz-series-1); }
-    #quick-sort-walkthrough .history-row.current { color: var(--foreground); }
-    #quick-sort-walkthrough .history { display: none; }
-    #quick-sort-walkthrough .study-stage { min-height: 52vh; display: grid; place-items: center; margin: 18px 0; padding: 24px; border: 1px solid var(--border); background: color-mix(in srgb, var(--muted) 42%, var(--theme-surface-1, #18181b)); }
-    #quick-sort-walkthrough .stage-content { width: min(1100px, 100%); }
-    #quick-sort-walkthrough .context-row { position: relative; min-height: 360px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "previous" "current" "split" "next"; gap: 18px; align-items: start; }
-    #quick-sort-walkthrough .context-card { min-height: 90px; padding: 12px; border: 1px solid var(--border); background: color-mix(in srgb, var(--muted) 60%, var(--theme-surface-1, #18181b)); text-align: center; box-sizing: border-box; width: 100%; }
-    #quick-sort-walkthrough #qs-previous { grid-area: previous; }
-    #quick-sort-walkthrough #qs-next-preview { grid-area: next; filter: blur(2px); opacity: .48; transition: filter .2s ease, opacity .2s ease; }
-    #quick-sort-walkthrough #qs-split { grid-area: split; }
-    #quick-sort-walkthrough #qs-next-preview { filter: none; opacity: 1; }
-    #quick-sort-walkthrough .context-card.current { grid-area: current; margin: 0; border: 2px solid var(--viz-series-1); padding: 18px; }
-    #quick-sort-walkthrough .context-label { color: var(--muted-foreground); font-size: 12px; margin-bottom: 10px; }
-    #quick-sort-walkthrough .context-values { display: flex; justify-content: center; flex-wrap: nowrap; gap: 4px; }
-    #quick-sort-walkthrough .context-node { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border: 1px solid var(--border); background: var(--muted); font-size: 13px; }
-    #quick-sort-walkthrough .context-card.current .context-node { width: 48px; height: 48px; font-size: 20px; }
-    #quick-sort-walkthrough .context-card.current .item.insertion-range .box { border-color: var(--viz-series-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz-series-2) 35%, transparent); }
-    #quick-sort-walkthrough .context-card.current .item.context-pivot .box { border-color: var(--viz-series-1); box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz-series-1) 35%, transparent); }
-    #quick-sort-walkthrough .context-card.current .item.s2-range .box { border-color: var(--viz-series-3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--viz-series-3) 35%, transparent); }
-    #quick-sort-walkthrough .array-line { display: flex; justify-content: center; align-items: end; gap: 12px; }
-    #quick-sort-walkthrough .index-caption { color: var(--muted-foreground); font-size: 11px; padding-bottom: 4px; }
-    #quick-sort-walkthrough .stage-caption { text-align: center; color: var(--muted-foreground); margin-bottom: 22px; font-size: clamp(14px, 1.4vw, 20px); }
-    #quick-sort-walkthrough .split-view { display: flex; justify-content: center; align-items: stretch; gap: clamp(12px, 2vw, 30px); margin-top: 30px; }
-    #quick-sort-walkthrough .split-panel { flex: 1; min-height: 92px; padding: 16px; border: 2px solid var(--border); text-align: center; background: color-mix(in srgb, var(--muted) 75%, var(--theme-surface-1, #18181b)); }
-    #quick-sort-walkthrough .split-panel.left { border-color: var(--viz-series-2); }
-    #quick-sort-walkthrough .split-panel.pivot { flex: 0 0 120px; border-color: var(--viz-series-1); }
-    #quick-sort-walkthrough .split-panel.right { border-color: var(--viz-series-3); }
-    #quick-sort-walkthrough .split-label { font-size: 13px; color: var(--muted-foreground); margin-bottom: 10px; }
-    #quick-sort-walkthrough .split-values { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-    #quick-sort-walkthrough .split-node { width: 42px; height: 42px; display: grid; place-items: center; border: 2px solid var(--border); background: var(--muted); font-size: 22px; }
-    #quick-sort-walkthrough .split-panel.left .split-node { border-color: var(--viz-series-2); }
-    #quick-sort-walkthrough .split-panel.pivot .split-node { border-color: var(--viz-series-1); background: color-mix(in srgb, var(--viz-series-1) 22%, var(--muted)); }
-    #quick-sort-walkthrough .split-panel.right .split-node { border-color: var(--viz-series-3); }
-    #quick-sort-walkthrough .legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:0 0 12px; color:var(--muted-foreground); font-size:11px; line-height:1.4; }
-    #quick-sort-walkthrough .legend-item { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-    #quick-sort-walkthrough .legend-swatch { width:9px; height:9px; flex:0 0 9px; border-radius:0; background:var(--border); }
-    #quick-sort-walkthrough .legend-swatch.pivot { background:var(--viz-series-1); }
-    #quick-sort-walkthrough .legend-swatch.compare { background:var(--viz-series-2); }
-    #quick-sort-walkthrough .legend-swatch.swap { background:var(--viz-series-3); }
-    @media (max-width: 1300px) { #quick-sort-walkthrough .context-node { width: 20px; height: 20px; flex-basis: 20px; font-size: 11px; } }
-    @media (max-width: 760px) { #quick-sort-walkthrough { padding: 20px; } #quick-sort-walkthrough .controls { top: 20px; right: 20px; } #quick-sort-walkthrough .study-stage { min-height: 44vh; padding: 12px; } #quick-sort-walkthrough .legend { left: 20px; bottom: 12px; } }
-    @media (max-width: 1100px) { #quick-sort-walkthrough { padding: 20px; } #quick-sort-walkthrough .controls { top: 16px; right: 20px; gap: 5px; padding: 6px; } #quick-sort-walkthrough button, #quick-sort-walkthrough .preset-select { padding: 7px 9px; font-size: 12px; } #quick-sort-walkthrough .phases { margin-top: 14px; } #quick-sort-walkthrough .phase-label { font-size: 9px; } #quick-sort-walkthrough .connector { width: 16px; } #quick-sort-walkthrough .study-stage { padding: 14px; } #quick-sort-walkthrough .context-card.current .context-node { width: 40px; height: 40px; font-size: 18px; } }
-    @media (max-width: 1600px) { #quick-sort-walkthrough { padding: 18px 22px; } #quick-sort-walkthrough .controls { top: 14px; right: 20px; gap: 4px; padding: 5px; } #quick-sort-walkthrough button, #quick-sort-walkthrough .preset-select { padding: 6px 8px; font-size: 11px; height: 28px; } #quick-sort-walkthrough .preset-select { width: 96px !important; max-width: 96px !important; flex-basis: 96px !important; } #quick-sort-walkthrough .phase-label { font-size: 9px; } #quick-sort-walkthrough .connector { width: 14px; } }
-    #quick-sort-walkthrough .legend { margin-top: 16px; color: var(--muted-foreground); font-size: 13px; }
-    #quick-sort-walkthrough .phases { display: flex; align-items: center; gap: 0; margin: 16px 0; overflow-x: auto; }
-    #quick-sort-walkthrough .phase { display: flex; align-items: center; color: var(--muted-foreground); white-space: nowrap; }
-    #quick-sort-walkthrough .node { box-sizing:border-box; width:32px; height:32px; flex:0 0 32px; aspect-ratio:1; border:2px solid var(--border); border-radius:50%; display:grid; place-items:center; }
-    #quick-sort-walkthrough .phase.active .node { border-color: var(--viz-series-1); background: color-mix(in srgb, var(--viz-series-1) 20%, var(--muted)); color: var(--foreground); }
-    #quick-sort-walkthrough .connector { width: 28px; height: 2px; background: var(--border); }
-    #quick-sort-walkthrough .phase-label { margin-left: 6px; font-size: 11px; }
-    #quick-sort-walkthrough .preset-select { appearance: none; font: inherit; width: 150px !important; max-width: 150px !important; min-width: 0 !important; flex: 0 0 150px !important; height: 38px; line-height: 18px; padding: 8px 10px; margin: 0; background: var(--theme-surface-2, #303036); color: var(--foreground); border: 1px solid var(--border); border-radius: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
-    #quick-sort-walkthrough .preset-menu { position: relative; flex: 0 0 82px; width: 82px; }
-    #quick-sort-walkthrough .preset-menu summary { list-style: none; width: 100%; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--border); border-radius: 0; background: var(--theme-surface-2, #303036); color: var(--foreground); font-size: 11px; line-height: 1; text-align: center; cursor: pointer; white-space: nowrap; }
-    #quick-sort-walkthrough .preset-menu summary::-webkit-details-marker { display: none; }
-    #quick-sort-walkthrough .preset-options { position: absolute; top: 34px; right: 0; z-index: 10; display: grid; gap: 4px; min-width: 120px; padding: 6px; border: 1px solid var(--border); border-radius: 0; background: var(--theme-surface-2, #27272a); box-shadow: 0 8px 20px rgba(0,0,0,.35); }
-    #quick-sort-walkthrough .preset-options button { width: 100%; text-align: left; }
-    #quick-sort-walkthrough .study-stage { display:block; height:calc(100vh - 230px); min-height:320px; max-height:none; overflow-y:auto; overscroll-behavior:contain; scroll-behavior:smooth; padding:16px; }
-    #quick-sort-walkthrough .stage-content { width:min(1500px,100%); margin:0 auto; }
-    #quick-sort-walkthrough .stage-caption, #quick-sort-walkthrough .context-row { display:none; }
-    #quick-sort-walkthrough .history { display:flex; flex-direction:column; gap:8px; margin:0; padding:0; }
-    #quick-sort-walkthrough .history-row { display:grid; grid-template-columns:76px minmax(280px,auto) minmax(260px,1fr); align-items:center; gap:18px; min-height:64px; margin:0; padding:10px 14px; border:1px solid var(--border); border-radius:0; background:color-mix(in srgb, var(--muted) 50%, var(--theme-surface-1, #18181b)); scroll-margin-block:calc(50vh - 150px); }
-    #quick-sort-walkthrough .history-label { display:inline-flex; align-items:center; justify-content:center; min-width:64px; padding:4px 6px; border:1px solid var(--border); border-radius:0; color:var(--muted-foreground); font-size:clamp(11px,.8vw,13px); line-height:1.2; white-space:nowrap; }
-    #quick-sort-walkthrough .history-row.current { border:2px solid var(--viz-series-1); background:color-mix(in srgb, var(--viz-series-1) 8%, var(--theme-surface-1, #202023)); }
-    #quick-sort-walkthrough .history-row.current .history-cell:not(.pivot):not(.focus):not(.swap):not(.insertion-range):not(.S1):not(.S2) { border-color:var(--border); }
-    #quick-sort-walkthrough .history-description { color:var(--muted-foreground); font-size:13px; line-height:1.4; }
-    #quick-sort-walkthrough .history-row.current .history-description { color:var(--foreground); }
-    #quick-sort-walkthrough .history-stack { min-width:0; overflow-x:auto; padding:4px 8px; border-radius:0; background:color-mix(in srgb, var(--muted) 34%, transparent); }
-    #quick-sort-walkthrough .history-array { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; margin:0; }
-    #quick-sort-walkthrough .history-cell { width:30px; height:30px; flex:0 0 30px; border-radius:0; font-size:14px; }
-    #quick-sort-walkthrough .history-index { width:30px; flex:0 0 30px; font-size:10px; }
-    #quick-sort-walkthrough .history-pointer, #quick-sort-walkthrough .item-pointer { min-height:11px; color:var(--theme-ink-blue, #bfdbfe); font-size:9px; line-height:1; font-weight:700; text-align:center; }
-    #quick-sort-walkthrough .history-cell.pivot { background:color-mix(in srgb, var(--viz-series-1) 28%, var(--muted)); border-color:var(--viz-series-1); }
-    #quick-sort-walkthrough .history-cell.focus { background:color-mix(in srgb, var(--viz-series-2) 28%, var(--muted)); border-color:var(--viz-series-2); }
-    #quick-sort-walkthrough .history-cell.swap { background:color-mix(in srgb, var(--viz-series-3) 28%, var(--muted)); border-color:var(--viz-series-3); }
-    #quick-sort-walkthrough .history-cell.insertion-range, #quick-sort-walkthrough .history-cell.S1 { border-color:var(--viz-series-2); }
-    #quick-sort-walkthrough .history-cell.S2 { border-color:var(--viz-series-3); }
-    #quick-sort-walkthrough .study-stage { scrollbar-width:thin; scrollbar-color:#71717a var(--theme-surface-2, #27272a); }
-    #quick-sort-walkthrough .study-stage::-webkit-scrollbar { width:12px; }
-    #quick-sort-walkthrough .study-stage::-webkit-scrollbar-track { background:var(--theme-surface-2, #27272a); border-left:1px solid var(--theme-border, #3f3f46); }
-    #quick-sort-walkthrough .study-stage::-webkit-scrollbar-thumb { background:var(--theme-surface-4, #71717a); border:3px solid var(--theme-border, #27272a); border-radius:0; }
-    #quick-sort-walkthrough .study-stage::-webkit-scrollbar-thumb:hover { background:#a1a1aa; }
-    @media (max-width:1100px) { #quick-sort-walkthrough .study-stage { height:calc(100vh - 235px); min-height:280px; padding:12px; } #quick-sort-walkthrough .history-row { grid-template-columns:82px minmax(0,1fr); gap:14px; padding:12px; } #quick-sort-walkthrough .history-description { grid-column:2; margin-top:3px; padding:8px 10px; border:1px solid color-mix(in srgb, var(--border) 65%, transparent); border-radius:0; background:color-mix(in srgb, var(--muted) 30%, transparent); } #quick-sort-walkthrough .history-label { grid-row:1 / span 2; align-self:stretch; justify-self:stretch; min-width:0; padding:8px 9px 0 0; border:0; border-right:1px solid var(--border); border-radius:0; } #quick-sort-walkthrough .history-stack { padding:7px 9px; } #quick-sort-walkthrough .history-cell { width:26px; height:26px; flex-basis:26px; font-size:12px; } #quick-sort-walkthrough .history-index { width:26px; flex-basis:26px; } }
-    @media (max-width:700px) { #quick-sort-walkthrough .history-row { grid-template-columns:72px minmax(0,1fr); gap:12px; } #quick-sort-walkthrough .history-description { grid-column:2; } #quick-sort-walkthrough .history-label { grid-row:1 / span 2; } }
-    #quick-sort-walkthrough .controls > button, #quick-sort-walkthrough .preset-menu, #quick-sort-walkthrough .preset-menu summary { width:96px !important; min-width:96px !important; max-width:96px !important; flex:0 0 96px !important; height:28px !important; box-sizing:border-box; }
-    #quick-sort-walkthrough .controls > button, #quick-sort-walkthrough .preset-menu summary { display:inline-flex; align-items:center; justify-content:center; padding:0 4px !important; font-size:11px !important; line-height:1 !important; white-space:nowrap; }
-    #quick-sort-walkthrough .preset-menu summary { cursor:pointer; }
-    @media(min-width:601px) {
-      #quick-sort-walkthrough { height:100dvh; min-height:100dvh; padding:16px clamp(14px,3vw,24px); overflow:hidden; }
-      #quick-sort-walkthrough .title { max-width:100%; margin:0 0 8px; font-size:clamp(19px,3vw,26px); line-height:1.2; }
-      #quick-sort-walkthrough .step { margin-bottom:12px; }
-      #quick-sort-walkthrough .phases { max-width:100%; padding-bottom:4px; }
-      #quick-sort-walkthrough .phases { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; overflow:visible; }
-      #quick-sort-walkthrough .phase { min-width:0; align-items:flex-start; white-space:normal; }
-      #quick-sort-walkthrough .phase-label { white-space:normal; line-height:1.25; }
-      #quick-sort-walkthrough .connector { display:none; }
-      #quick-sort-walkthrough .study-stage { height:calc(100dvh - 300px); min-height:220px; padding:12px; margin:12px 0; }
-      #quick-sort-walkthrough .history-row { grid-template-columns:46px minmax(0,1fr); gap:7px 10px; min-width:0; padding:9px; }
-      #quick-sort-walkthrough .history-stack { min-width:0; overflow:visible; }
-      #quick-sort-walkthrough .history-array { max-width:100%; }
-      #quick-sort-walkthrough .history-description { grid-column:2; }
-      #quick-sort-walkthrough .history-label { grid-row:1 / span 2; }
-      #quick-sort-walkthrough .history-cell { width:clamp(22px,3vw,28px); height:clamp(22px,3vw,28px); flex-basis:clamp(22px,3vw,28px); font-size:12px; }
-      #quick-sort-walkthrough .history-index { width:clamp(22px,3vw,28px); flex-basis:clamp(22px,3vw,28px); }
-      #quick-sort-walkthrough .study-stage::-webkit-scrollbar { width:6px; }
-      #quick-sort-walkthrough .legend { position:static; margin:0 0 10px; font-size:11px; line-height:1.4; }
-    }
-    @media(max-width:900px) {
-      #quick-sort-walkthrough { display:flex; flex-direction:column; }
-      #quick-sort-walkthrough .title { order:0; }
-      #quick-sort-walkthrough .complexity { order:1; }
-      #quick-sort-walkthrough .controls { order:2; }
-      #quick-sort-walkthrough .phases { order:3; margin:4px 0 8px; }
-      #quick-sort-walkthrough #qs-step { order:4; margin:0 0 4px; font-size:12px; }
-      #quick-sort-walkthrough .study-stage { order:5; flex:1 1 0; min-height:0; height:auto; margin:4px 0; }
-      #quick-sort-walkthrough .legend { order:6; }
-      #quick-sort-walkthrough .controls { position:static; display:flex; width:100%; max-width:none; flex-wrap:wrap; justify-content:flex-start; margin:0 0 10px; padding:5px; }
-      #quick-sort-walkthrough .controls > button, #quick-sort-walkthrough .preset-menu, #quick-sort-walkthrough .preset-menu summary { width:auto !important; min-width:0 !important; max-width:none !important; flex:1 1 86px !important; }
-      #quick-sort-walkthrough .controls .preset-menu { display:flex; flex:1 1 130px !important; min-width:130px !important; }
-      #quick-sort-walkthrough .controls .preset-menu summary { display:flex; width:100% !important; min-width:0 !important; flex:1 1 auto !important; align-items:center; justify-content:center; box-sizing:border-box; }
-      #quick-sort-walkthrough .controls > button { white-space:normal; }
-    }
-    @media(max-width:1100px) {
-      html, body { width:100%; height:100%; min-height:0; overflow:hidden; }
-      #quick-sort-walkthrough { display:grid; grid-template-columns:142px minmax(0,1fr); grid-template-rows:auto auto auto auto auto 1fr auto; gap:5px 14px; width:100%; height:100dvh; min-height:0; box-sizing:border-box; overflow:hidden; padding:12px clamp(12px,2vw,22px); }
-      #quick-sort-walkthrough > .title, #quick-sort-walkthrough > .walkthrough-kicker { display:none; }
-      #quick-sort-walkthrough > .controls { position:static; grid-column:1; grid-row:1; display:grid; grid-template-columns:minmax(0,1fr); width:auto; max-width:none; align-items:stretch; gap:5px; margin:2px 0; padding:6px; }
-      #quick-sort-walkthrough .controls > button, #quick-sort-walkthrough .controls > .preset-menu { width:100% !important; min-width:0 !important; max-width:none !important; min-height:30px; height:30px; flex:0 0 auto !important; }
-      #quick-sort-walkthrough .controls > button { width:100% !important; }
-      #quick-sort-walkthrough .controls .preset-menu { grid-column:1; }
-      #quick-sort-walkthrough .controls > button { white-space:normal; }
-      #quick-sort-walkthrough .controls .preset-menu { display:flex; }
-      #quick-sort-walkthrough .controls .preset-menu summary { display:flex; width:100% !important; min-width:0 !important; max-width:none !important; height:32px !important; flex:1 1 auto !important; align-items:center; justify-content:center; box-sizing:border-box; }
-      #quick-sort-walkthrough .phases { grid-column:1; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr); gap:4px; min-width:0; max-width:none; margin:2px 0; padding:0; overflow:visible; }
-      #quick-sort-walkthrough .phase { min-width:0; align-items:center; white-space:normal; }
-      #quick-sort-walkthrough .phase-label { min-width:0; overflow-wrap:anywhere; white-space:normal; line-height:1.2; }
-      #quick-sort-walkthrough .connector { display:none; }
-      #quick-sort-walkthrough > #qs-step { grid-column:1; grid-row:3; align-self:end; margin:0; font-size:12px; }
-      #quick-sort-walkthrough > .legend { grid-column:2; grid-row:1; align-self:end; margin:0; padding:3px 8px; border-bottom:1px solid var(--border); }
-      #quick-sort-walkthrough > .study-stage { grid-column:2; grid-row:2 / 8; align-self:stretch; display:block; width:100%; height:auto; min-height:0; max-height:none; margin:0; padding:10px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
-      #quick-sort-walkthrough .stage-content { width:100%; margin:0; }
-      #quick-sort-walkthrough .history-row { grid-template-columns:68px minmax(0,1fr); gap:5px 7px; min-width:0; padding:7px; }
-      #quick-sort-walkthrough .history-label { grid-row:1 / span 2; }
-      #quick-sort-walkthrough .history-description { grid-column:2; font-size:11px; }
-      #quick-sort-walkthrough .history-stack { min-width:0; overflow-x:auto; }
-      #quick-sort-walkthrough .history-array { max-width:100%; flex-wrap:nowrap; gap:3px; }
-      #quick-sort-walkthrough .history-cell,#quick-sort-walkthrough .history-index { width:clamp(20px,3vw,27px); flex-basis:clamp(20px,3vw,27px); }
-      #quick-sort-walkthrough .history-cell { height:clamp(20px,3vw,27px); font-size:12px; }
-    }
-    @media(min-width:1101px) {
-      #quick-sort-walkthrough { display:grid; grid-template-columns:minmax(270px,.62fr) minmax(0,1.7fr); grid-template-rows:auto auto auto minmax(0,1fr) auto; align-content:stretch; gap:8px 22px; padding:22px clamp(22px,3vw,42px); }
-      #quick-sort-walkthrough > .title { grid-column:1; grid-row:1; font-size:clamp(24px,2.2vw,32px); }
-      #quick-sort-walkthrough > .walkthrough-kicker { grid-column:1; grid-row:2; }
-      #quick-sort-walkthrough > .controls { position:static; grid-column:2; grid-row:1 / span 2; justify-self:end; align-self:start; width:max-content; max-width:100%; }
-      #quick-sort-walkthrough .phases { grid-column:1; grid-row:3 / 5; grid-template-columns:minmax(0,1fr); gap:4px; align-self:start; }
-      #quick-sort-walkthrough > #qs-step { grid-column:1; grid-row:5; align-self:end; }
-      #quick-sort-walkthrough > .legend { grid-column:2; grid-row:3; align-self:end; margin:0; padding:4px 8px; border-bottom:1px solid var(--border); }
-      #quick-sort-walkthrough > .study-stage { grid-column:2; grid-row:4 / 6; width:100%; height:auto; min-height:0; max-height:none; margin:0; align-self:stretch; overflow-y:auto; }
-      #quick-sort-walkthrough .phase { min-height:24px; }
-      #quick-sort-walkthrough .phase-label { font-size:11px; }
-      #quick-sort-walkthrough > .study-stage { padding:16px; }
-      #quick-sort-walkthrough .history-row { grid-template-columns:52px minmax(360px,auto) minmax(220px,1fr); gap:12px; padding:10px; }
-      #quick-sort-walkthrough .history-stack { overflow-x:auto; }
-      #quick-sort-walkthrough .history-label { align-self:stretch; justify-self:stretch; min-width:0; padding:8px 12px 8px 0; border:0; border-right:1px solid var(--border); border-radius:0; text-align:right; }
-    }
-    #quick-sort-walkthrough #qs-detail, #quick-sort-walkthrough #qs-message { display:none; }
-    @media(max-width:1100px) { #quick-sort-walkthrough .controls, #quick-sort-walkthrough .preset-menu summary { border-radius:0; } #quick-sort-walkthrough .controls > button { border-radius:0; } }
-    .walkthrough-kicker { color:var(--theme-ink, #b8c5d8); font-size:12px; line-height:1.45; letter-spacing:.02em; }
-    @media(max-width:600px) {
-      #quick-sort-walkthrough { display:flex; flex-direction:column; gap:5px; box-sizing:border-box; padding:10px; }
-      #quick-sort-walkthrough > .title { order:0; }
-      #quick-sort-walkthrough > .walkthrough-kicker { order:1; }
-      #quick-sort-walkthrough > .controls { order:2; display:grid; grid-template-columns:minmax(0,1fr); width:100%; margin:0; }
-      #quick-sort-walkthrough .controls .preset-menu { grid-column:1; }
-      #quick-sort-walkthrough .controls > button,#quick-sort-walkthrough .controls > .preset-menu { width:100% !important; min-width:0 !important; min-height:32px; }
-      #quick-sort-walkthrough .controls .preset-menu summary { width:100% !important; }
-      #quick-sort-walkthrough .phases { order:4; grid-template-columns:minmax(0,1fr); margin:2px 0; }
-      #quick-sort-walkthrough > #qs-step { order:5; align-self:start; }
-      #quick-sort-walkthrough > .study-stage { order:6; display:block; width:auto; min-height:0; flex:1 1 0; margin:0; padding:8px; }
-      #quick-sort-walkthrough .history-row { grid-template-columns:34px minmax(0,1fr); }
-    }
-  </style>
+  <link rel="stylesheet" href="quick-sort.css">
+  <style>#quick-sort-walkthrough .node { border-radius:50%; }</style>
   <style>@import url("./walkthrough-theme.css");</style>
+  <link rel="stylesheet" href="move-explanations.css">
+<link rel="stylesheet" href="stable-controls.css">
   <div class="title">Quick Sort</div>
   <div class="walkthrough-kicker">Partition · recursion · insertion-sort cutoff</div>
   <div class="step" id="qs-step">Step 1 of 8</div>
   <div class="controls"><button type="button" id="qs-back">Back step</button><button type="button" id="qs-next">Next step</button><button type="button" id="qs-reset">Reset</button><button type="button" id="qs-shuffle">Shuffle same size</button><details class="preset-menu"><summary>Predefined</summary><div class="preset-options"><button type="button" data-preset="[4,7,8,2,9,5,6,3,1]">Worksheet A</button><button type="button" data-preset="[7,2,3,8,9,1,4,5,6]">Worksheet B</button></div></details></div>
   <div class="phases" id="qs-phases" aria-label="Quick Sort phases"></div>
   <div class="legend" aria-label="Color key and pointers"><span class="legend-item"><i class="legend-swatch pivot"></i>Pivot</span><span class="legend-item"><i class="legend-swatch compare"></i>Values being compared</span><span class="legend-item"><i class="legend-swatch swap"></i>Values swapped this step</span><span><b>i</b> left scan · <b>j</b> right scan</span></div>
-  <div class="study-stage"><div class="stage-content"><div class="stage-caption" id="qs-stage-caption" aria-live="polite"></div><div class="context-row"><div class="context-card" id="qs-previous"></div><div class="context-card current"><div class="context-label">Current step</div><div class="array-line"><div class="index-caption">indices</div><div class="array" id="qs-array" aria-live="polite"></div></div></div><div class="split-view" id="qs-split" aria-live="polite"></div><div class="context-card" id="qs-next-preview"></div></div><ol class="history" id="qs-history" aria-live="polite"></ol></div></div>
+  <div class="study-stage"><div class="stage-content"><div class="context-row"><div class="context-card" id="qs-previous"></div><div class="context-card current"><div class="context-label">Current step</div><div id="qs-scene-reason" class="scene-reason" aria-live="polite"></div><div class="array-line"><div class="index-caption">indices</div><div class="array" id="qs-array" aria-live="polite"></div></div></div><div class="split-view" id="qs-split" aria-live="polite"></div><div class="context-card" id="qs-next-preview"></div></div><ol class="history" id="qs-history" aria-live="polite"></ol></div></div>
   <div class="step" id="qs-detail"></div>
   <div class="message" id="qs-message" aria-hidden="true"></div>
   <script src="motion-runtime.js"></script>
+<script src="move-explanations.js"></script>
   <script>
     document.title = 'Quick Sort Walkthrough';
     (() => {
@@ -250,7 +25,7 @@
         {a: [0,1,4,9,5,3,7,2,6,8], tags: {0:'smallest',4:'pivot candidate',9:'largest'}, swap:[0,9], msg: 'Order the three sampled values: 0 moves left, 8 moves right, and 5 remains the pivot candidate.'},
         {a: [0,1,4,9,6,3,7,2,5,8], tags: {8:'pivot'}, swap:[4,8], msg: 'Move the median pivot 5 to right - 1. This swaps 5 with the value 6 at index 8.'},
         {a: [0,1,4,9,6,3,7,2,5,8], tags: {0:'i',7:'j',8:'pivot'}, focus:[0,7], msg: 'Partition begins. Set i = left = 0 and j = right - 2 = 7. The pivot is 5.'},
-        {a: [0,1,4,9,6,3,7,2,5,8], tags: {3:'i',7:'j',8:'pivot'}, focus:[3,7], msg: 'Move i right past 0, 1, and 4. Move j left past 2. The pointers find 9 on the left and 2 on the right.'},
+        {a: [0,1,4,9,6,3,7,2,5,8], tags: {3:'i',7:'j',8:'pivot'}, focus:[3,7], msg: 'Move i right past 0, 1, and 4 until it stops at 9. j stays at 2, which belongs to the left of pivot 5.'},
         {a: [0,1,4,2,6,3,7,9,5,8], tags: {3:'i',7:'j',8:'pivot'}, swap:[3,7], msg: 'Swap 9 and 2 because 9 is too large for the left side and 2 is small enough for the left side.'},
         {a: [0,1,4,2,6,3,7,9,5,8], tags: {4:'i',5:'j',8:'pivot'}, focus:[4,5], msg: 'Continue scanning. i stops at 6 and j stops at 3. The pointers have not crossed yet.'},
         {a: [0,1,4,2,3,6,7,9,5,8], tags: {4:'i',5:'j',8:'pivot'}, swap:[4,5], msg: 'Swap 6 and 3. Now the smaller value is on the left side.'},
@@ -262,72 +37,75 @@
         {a: [0,1,2,3,4], tags: {3:'pivot'}, swap:[2,3], msg: 'After the median-of-three setup for S1, the pivot 3 is moved to right - 1 before partitioning.'},
         {a: [0,1,2,3,4], tags: {3:'pivot'}, focus:[0,2], msg: 'Partitioning S1 places 0, 1, and 2 on the left of pivot 3. The pointers cross without another regular swap.'},
         {a: [0,1,2,3,4], tags: {3:'pivot'}, msg: 'The pivot 3 is already in its final position. S1 is now sorted.'},
-        {a: [7,9,6,8], tags: {0:'i',2:'j'}, focus:[0,2], msg: 'S2 is also above the cutoff, so Quick Sort processes it separately. The next partition compares values inside S2 only.'},
-        {a: [6,7,8,9], tags: {1:'pivot'}, swap:[1,2], msg: 'After partitioning S2, its pivot settles between the smaller and larger values.'},
-        {a: [6,7,8,9], tags: {0:'S2 small'}, msg: 'The remaining S2 pieces are at or below the cutoff, so insertion sort finishes them.'},
+        {a: [7,9,6,8], tags: {2:'key'}, focus:[2], msg: 'S2 has four values, at the cutoff. Use insertion sort: prefix [7, 9] is already ordered; select key 6.'},
+        {a: [6,7,9,8], tags: {0:'inserted'}, focus:[0], msg: 'Shift 9 and 7 right, then insert 6 at index 0. The S2 sorted prefix is now [6, 7, 9].'},
+        {a: [6,7,8,9], tags: {2:'inserted'}, focus:[2], msg: 'Insert 8 between 7 and 9. S2 is now fully ordered: [6, 7, 8, 9].'},
         {a: [0,1,2,3,4,5,6,7,8,9], tags: {0:'sorted',9:'sorted'}, msg: 'After both recursive sides finish and the small pieces are insertion-sorted, the complete array is sorted.'}
       ];
+      const professorKinds = ['sample', 'sample', 'order-sample', 'hide-pivot', 'partition', 'scan', 'swap', 'scan', 'swap', 'crossed', 'settle', 'recurse', 'recurse', 'sample', 'hide-pivot', 'crossed', 'settle', 'key', 'insert', 'insert', 'done'];
+      professorStates.forEach((state,index)=>state.kind=professorKinds[index]);
       let states = professorStates;
       function buildTrace(values) {
         const a = values.slice();
-        const trace = [{a: a.slice(), tags: {0:'left', [Math.floor((a.length - 1) / 2)]:'center', [a.length - 1]:'right'}, msg: 'Practice array. Observe the left, center, and right indices for the median-of-three sample.'}];
-        function add(msg, tags = {}, swap = [], focus = [], markers = null) { trace.push({a: a.slice(), tags, swap, focus, markers, msg}); }
+        const trace = [{a: a.slice(), kind:'sample', tags: {0:'left', [Math.floor((a.length - 1) / 2)]:'center', [a.length - 1]:'right'}, msg: 'Practice array. Observe the left, center, and right indices for the median-of-three sample.'}];
+        function add(kind, msg, tags = {}, swap = [], focus = [], markers = null) { trace.push({a: a.slice(), tags, swap, focus, markers, msg, kind}); }
         function insertion(left, right) {
-          add(`This subarray has size ${right - left + 1}, so insertion sort works on it one value at a time.`, { [`${left}`]: 'insertion range', [`${right}`]: 'insertion range' });
+          add('cutoff', `This subarray has size ${right - left + 1}, so insertion sort works on it one value at a time.`, { [`${left}`]: 'insertion range', [`${right}`]: 'insertion range' });
           for (let current = left + 1; current <= right; current++) {
             const key = a[current];
             let position = current - 1;
-            add(`Insertion sort selects ${key} at index ${current} and compares it with the sorted portion to its left.`, { [current]:'key', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [], [current], {i:current,j:position});
+            add('key', `Insertion sort selects ${key} at index ${current} and compares it with the sorted portion to its left.`, { [current]:'key', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [], [current], {i:current,j:position});
             while (position >= left && a[position] > key) {
               a[position + 1] = a[position];
-              add(`Shift ${a[position]} right from index ${position} to index ${position + 1} because it is greater than ${key}.`, { [position]:'shift', [position + 1]:'open slot', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [position, position + 1], [], {i:current,j:position});
+              add('shift', `Shift ${a[position]} right from index ${position} to index ${position + 1} because it is greater than ${key}.`, { [position]:'shift', [position + 1]:'open slot', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [position, position + 1], [], {i:current,j:position});
               position--;
             }
             a[position + 1] = key;
-            add(`Insert ${key} at index ${position + 1}. The insertion-sort portion is now extended.`, { [position + 1]:'inserted', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [], [position + 1], {i:current,j:position>=left?position:null});
+            add('insert', `Insert ${key} at index ${position + 1}. The insertion-sort portion is now extended.`, { [position + 1]:'inserted', [`${left}`]:'insertion range', [`${right}`]:'insertion range' }, [], [position + 1], {i:current,j:position>=left?position:null});
           }
         }
         function quick(left, right) {
           if (right - left + 1 <= 4) { insertion(left, right); return; }
           const center = Math.floor((left + right) / 2);
+          const sampledValues = [a[left], a[center], a[right]];
           const sample = [{i:left,v:a[left]}, {i:center,v:a[center]}, {i:right,v:a[right]}].sort((x,y) => x.v-y.v);
           const min = sample[0].v, med = sample[1].v, max = sample[2].v;
           a[left] = min; a[center] = med; a[right] = max;
-          add(`Median-of-three samples ${values[left]}, ${values[center]}, and ${values[right]} produce pivot ${med}.`, {[left]:'smallest',[center]:'median',[right]:'largest'});
+          add('sample', `Median-of-three samples ${sampledValues.join(', ')} produce pivot ${med}.`, {[left]:'smallest',[center]:'median',[right]:'largest'});
           const pivotIndex = right - 1;
           const medIndex = a.indexOf(med, left);
           [a[medIndex], a[pivotIndex]] = [a[pivotIndex], a[medIndex]];
-          add(`Move pivot ${med} to right - 1 at index ${pivotIndex}, before partitioning.`, {[pivotIndex]:'pivot'}, [medIndex,pivotIndex]);
+          add('hide-pivot', `Move pivot ${med} to right - 1 at index ${pivotIndex}, before partitioning.`, {[pivotIndex]:'pivot'}, [medIndex,pivotIndex]);
           const pivot = a[pivotIndex]; let i = left, j = right - 2;
-          add(`Partition starts with i = ${i}, j = ${j}, and pivot = ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
+          add('partition', `Partition starts with i = ${i}, j = ${j}, and pivot = ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
           while (true) {
             while (i < pivotIndex && a[i] < pivot) {
               const passedValue = a[i];
               i++;
-              add(`i moves from index ${i - 1} to index ${i} after passing ${passedValue}, because ${passedValue} is less than the pivot ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
+              add('scan', `i moves from index ${i - 1} to index ${i} after passing ${passedValue}, because ${passedValue} is less than the pivot ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
             }
             if (i < pivotIndex) {
-              add(`i stops at index ${i}: A[i] = ${a[i]} is not less than pivot ${pivot}. Now begin scanning j from the right.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
+              add('stop', `i stops at index ${i}: A[i] = ${a[i]} is not less than pivot ${pivot}. Now begin scanning j from the right.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
             }
             while (j >= left && a[j] > pivot) {
               const passedValue = a[j];
               j--;
-              add(`j moves from index ${j + 1} to index ${j} after passing ${passedValue}, because ${passedValue} is greater than the pivot ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
+              add('scan', `j moves from index ${j + 1} to index ${j} after passing ${passedValue}, because ${passedValue} is greater than the pivot ${pivot}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
             }
-            if (i >= j) { add(`The pointers crossed: i = ${i}, j = ${j}. Stop regular partition swaps.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]); break; }
-            add(`The scans stop at i = ${i} with ${a[i]} and j = ${j} with ${a[j]}. These are the two values ready to compare before the swap.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
+            if (i >= j) { add('crossed', `The pointers crossed: i = ${i}, j = ${j}. Stop regular partition swaps.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]); break; }
+            add('compare', `The scans stop at i = ${i} with ${a[i]} and j = ${j} with ${a[j]}. These are the two values ready to compare before the swap.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [], [i,j]);
             const leftValue = a[i], rightValue = a[j];
             [a[i],a[j]] = [a[j],a[i]];
-            add(`Swap ${leftValue} and ${rightValue}: a[i] at index ${i} exchanges with a[j] at index ${j}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [i,j]);
+            add('swap', `Swap ${leftValue} and ${rightValue}: a[i] at index ${i} exchanges with a[j] at index ${j}.`, {[i]:'i',[j]:'j',[pivotIndex]:'pivot'}, [i,j]);
             i++; j--;
           }
           const finalLeftValue = a[i];
           [a[i], a[pivotIndex]] = [a[pivotIndex], a[i]];
-          add(`The pointers crossed. Swap a[i] = ${finalLeftValue} at index ${i} with the pivot ${pivot} at index ${pivotIndex}. The pivot settles at index ${i}.`, {[i]:'pivot'}, [i,pivotIndex]);
+          add('settle', `The pointers crossed. Swap a[i] = ${finalLeftValue} at index ${i} with the pivot ${pivot} at index ${pivotIndex}. The pivot settles at index ${i}.`, {[i]:'pivot'}, [i,pivotIndex]);
           quick(left, i - 1); quick(i + 1, right);
         }
         quick(0, a.length - 1);
-        add('All recursive sides and insertion-sort cutoffs are complete. The array is sorted.', {0:'sorted',[a.length - 1]:'sorted'});
+        add('done', 'All recursive sides and insertion-sort cutoffs are complete. The array is sorted.', {0:'sorted',[a.length - 1]:'sorted'});
         return trace;
       }
       let step = 0;
@@ -335,7 +113,7 @@
         const s = states[step];
         document.getElementById('qs-step').textContent = `Step ${step + 1} of ${states.length}`;
         document.getElementById('qs-message').textContent = s.msg;
-        document.getElementById('qs-stage-caption').textContent = s.msg;
+        WalkthroughReasoning.render(document.getElementById('qs-scene-reason'),'quick',s,step,true,states[step-1]);
         function renderContextCard(id, label, state) {
           const card = document.getElementById(id);
           card.replaceChildren();
@@ -422,7 +200,7 @@
           label.textContent = `Step ${index + 1}`;
           const description = document.createElement('div');
           description.className = 'history-description';
-          description.textContent = state.msg;
+          WalkthroughReasoning.render(description,'quick',state,index,index===step,states[index-1]);
           const mini = document.createElement('div');
           mini.className = 'history-stack';
           const valuesRow = document.createElement('div');
@@ -454,7 +232,7 @@
             markersRow.appendChild(markerCell);
           });
           mini.append(valuesRow, indicesRow, markersRow);
-          row.append(label, mini, description);
+          const scene = document.createElement('div'); scene.className = 'history-scene'; scene.append(mini, description); row.append(label, scene);
           history.appendChild(row);
         });
         const el = document.getElementById('qs-array');

@@ -65,10 +65,20 @@
   overflow-wrap: anywhere;
 }
 .controls.scope {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 18px 0;
+  position: sticky;
+  top: var(--visual-controls-top, var(--section-top, 114px));
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 8px;
+  margin: 0 0 12px;
+  background: var(--panel);
+}
+.controls button.scope {
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
 }
 .controls button.scope,
 .check.scope,
@@ -143,5 +153,14 @@ textarea.scope {
 @media (prefers-reduced-motion: reduce) {
   .scene.scope {
     animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .panel.scope {
+    padding: 12px;
+  }
+  .controls.scope {
+    top: var(--visual-controls-top, var(--section-top, 57px));
   }
 }

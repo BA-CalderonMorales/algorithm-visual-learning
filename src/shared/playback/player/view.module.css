@@ -77,8 +77,12 @@
   height: 8px;
 }
 .player-bar.scope {
-  border-top: 1px solid var(--theme-border, #303944);
-  padding-block: 14px 8px;
+  position: sticky;
+  top: var(--visual-controls-top, var(--section-top, 114px));
+  z-index: 2;
+  border-bottom: 1px solid var(--theme-border, #303944);
+  padding-block: 8px;
+  background: var(--theme-surface-1, #14181e);
 }
 .film-controls.scope {
   gap: 8px;
@@ -140,7 +144,7 @@
   border-color: var(--theme-ink-purple, #886cad);
 }
 .film-speed :global(select).scope {
-  min-width: 65px;
+  width: 65px;
 }
 .film-time.scope {
   margin-left: auto;
@@ -252,6 +256,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+@media (max-width: 700px) {
+  .player-bar.scope {
+    top: var(--visual-controls-top, var(--section-top, 57px));
+  }
+  .concept-film.scope {
+    padding: 10px;
+  }
+}
 @media (max-width: 540px) {
   .scene-context.scope {
     font-size: 12px;
@@ -286,4 +298,10 @@
 }
 .lesson-player.scope {
   padding: clamp(12px, 2vw, 24px);
+}
+
+.film-stage.scope {
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--theme-border, #414953);
+  background: var(--theme-surface-0, #161a20);
 }

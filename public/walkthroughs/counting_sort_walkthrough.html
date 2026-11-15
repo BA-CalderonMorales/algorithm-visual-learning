@@ -27,6 +27,8 @@ body.embedded .reason { grid-column:1; border-left:0; border-top:1px solid var(-
 @media(max-width:600px) { body.embedded main { grid-template-columns:112px minmax(0,1fr); gap:7px; padding:8px; } body.embedded .toolbar { padding:5px; } body.embedded .toolbar button { font-size:10px; } }
 </style>
 <link rel="stylesheet" href="walkthrough-theme.css">
+<link rel="stylesheet" href="move-explanations.css">
+<link rel="stylesheet" href="stable-controls.css">
 </head>
 <body>
 <main>
@@ -37,6 +39,7 @@ body.embedded .reason { grid-column:1; border-left:0; border-top:1px solid var(-
 </main>
 <script>if(window.self!==window.top)document.body.classList.add('embedded');</script>
 <script src="motion-runtime.js"></script>
+<script src="move-explanations.js"></script>
 <script>
 (()=>{
 const original=[4,2,2,8,3,3,1,4,0,2];let values=original.slice(),steps=[],at=0;
@@ -44,7 +47,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function build(input){
  const min=Math.min(...input),max=Math.max(...input),n=input.length,counts=Array(max-min+1).fill(0),output=Array(n).fill(null),trace=[];
- const push=(stage,reason,focus={})=>trace.push({stage,reason,counts:counts.slice(),output:output.slice(),focus});
+ const push=(stage,reason,focus={})=>trace.push({stage,reason,counts:counts.slice(),output:output.slice(),focus,input:input.slice(),min});
  push('count',`Start with n = ${n} input items. Values range from ${min} to ${max}, so k = ${max} − ${min} + 1 = ${counts.length} frequency buckets. The count array has k slots; the output array has n slots.`);
  input.forEach((v,i)=>{counts[v-min]++;push('count',`Read input[${i}] = ${v}. Its bucket index is ${v} − (${min}) = ${v-min}. Increment that bucket to ${counts[v-min]}; counts track occurrences, and their total will be n = ${n}.`,{input:i,bucket:v-min})});
  push('prefix',`The k = ${counts.length} buckets now store frequencies that sum to n = ${n}. Convert each frequency into a cumulative ending position for output placement.`);
@@ -57,7 +60,7 @@ function build(input){
 function cells(items,focus,kind,pointerIndex,pointerLabel){return items.map((v,i)=>`<div class="cell ${focus===i?kind:''}">${v===null?'·':esc(v)}<small>${i}</small><em class="pointer-markers">${pointerIndex===i?pointerLabel:''}</em></div>`).join('')}
 function buckets(items,min,focus,pointerIndex,pointerLabel){return items.map((v,i)=>`<div class="cell ${focus===i?'bucket':''}">${v}<small>${i+min}</small><em class="pointer-markers">${pointerIndex===i?pointerLabel:''}</em></div>`).join('')}
 function render(){const min=Math.min(...values),max=Math.max(...values),n=values.length,k=max-min+1;$('status').textContent=`Step ${at+1} of ${steps.length} · n = ${n} input items · range ${min}…${max} · k = ${max} − ${min} + 1 = ${k} buckets`;$('back').disabled=at===0;$('next').disabled=at===steps.length-1;
- $('ledger').innerHTML=steps.slice(0,at+1).map((step,i)=>{const f=step.focus;const inputPointer=step.stage==='count'||step.stage==='place'?f.input:null;const bucketPointer=step.stage==='prefix'?f.bucket:(step.stage==='count'||step.stage==='place'?f.bucket:null);const outputPointer=step.stage==='place'?f.output:null;return `<section class="row ${i===at?'active':''}" ${i===at?'id="active-row"':''}><div class="number">Step ${i+1} · ${step.stage==='count'?'Count':step.stage==='prefix'?'Prefix totals':step.stage==='place'?'Stable placement':'Complete'}</div><div class="strips"><div class="strip"><div class="strip-title">Input · original values and indices</div><div class="cells">${cells(values,f.input,'hit',inputPointer,'i')}</div></div><div class="strip"><div class="strip-title">${step.stage==='count'?'Frequencies':step.stage==='prefix'?'Cumulative ending positions':'Remaining positions'} · bucket value beneath each cell</div><div class="cells">${buckets(step.counts,min,f.bucket,bucketPointer,'j')}</div></div><div class="strip"><div class="strip-title">Output · destination indices beneath each cell</div><div class="cells">${cells(step.output,f.output,'placed',outputPointer,'j')}</div></div></div><div class="reason">${esc(step.reason)}</div></section>`}).join('');
+ $('ledger').innerHTML=steps.slice(0,at+1).map((step,i)=>{const f=step.focus;const inputPointer=step.stage==='count'||step.stage==='place'?f.input:null;const bucketPointer=step.stage==='prefix'?f.bucket:(step.stage==='count'||step.stage==='place'?f.bucket:null);const outputPointer=step.stage==='place'?f.output:null;return `<section class="row ${i===at?'active':''}" ${i===at?'id="active-row"':''}><div class="number">Step ${i+1} · ${step.stage==='count'?'Count':step.stage==='prefix'?'Prefix totals':step.stage==='place'?'Stable placement':'Complete'}</div><div class="strips"><div class="strip"><div class="strip-title">Input · original values and indices</div><div class="cells">${cells(values,f.input,'hit',inputPointer,'i')}</div></div><div class="strip"><div class="strip-title">${step.stage==='count'?'Frequencies':step.stage==='prefix'?'Cumulative ending positions':'Remaining positions'} · bucket value beneath each cell</div><div class="cells">${buckets(step.counts,min,f.bucket,bucketPointer,'j')}</div></div><div class="strip"><div class="strip-title">Output · destination indices beneath each cell</div><div class="cells">${cells(step.output,f.output,'placed',outputPointer,'j')}</div></div><div class="reason">${WalkthroughReasoning.html(WalkthroughReasoning.describe('counting',step,i,steps[i-1]),i===at)}</div></div></section>`}).join('');
  requestAnimationFrame(()=>{const row=$('active-row'),box=$('ledger');if(row){const delta=row.getBoundingClientRect().top-box.getBoundingClientRect().top;box.scrollTo({top:box.scrollTop+delta-box.clientHeight/2+row.clientHeight/2,behavior:'smooth'})}});}
 function start(v){values=v.slice();steps=build(values);at=0;render()}
 function move(delta){at=Math.max(0,Math.min(steps.length-1,at+delta));render()}

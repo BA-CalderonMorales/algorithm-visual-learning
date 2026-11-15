@@ -6,7 +6,7 @@
 }
 .intro-control.scope {
   position: absolute;
-  top: 2px;
+  top: 0;
   right: 0;
   z-index: 1;
 }

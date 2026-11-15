@@ -94,6 +94,7 @@ try {
       assert.ok((await page.locator('main').evaluate((el) => el.clientWidth)) > previousWidth);
     }
     await page.reload();
+    await page.waitForFunction(() => document.documentElement.dataset.theme !== undefined);
     assert.equal(await rootTheme(), 'midnight', 'Theme persists across reloads');
     assert.equal(await page.locator('html').getAttribute('data-width'), 'full');
     await page.getByRole('button', { name: 'Use reading width', exact: true }).click();

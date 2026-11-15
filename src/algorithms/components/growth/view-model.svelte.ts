@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { explainGrowthChart } from './explanation.ts';
 import { onDestroy, onMount } from 'svelte';
 import { chartPalette } from './palette.ts';
 import { countShellGaps, getGrowthModel } from './model.ts';
@@ -10,6 +11,7 @@ export function createViewModel(props = () => ({})) {
   let rangeWidth = $state(32);
   let visibleCases = $state({ best: true, average: true, worst: true });
   let model = $derived(getGrowthModel(algorithmId, gapSequence));
+  let moveExplanation = $derived(explainGrowthChart(algorithmId, gapSequence, inputSize, rangeWidth, visibleCases));
 
   const caseNames = { best: 'Best case', average: 'Average case', worst: 'Worst case' };
   let palette = $state(chartPalette());
@@ -137,6 +139,9 @@ export function createViewModel(props = () => ({})) {
     },
     set visibleCases(value) {
       visibleCases = value;
+    },
+    get moveExplanation() {
+      return moveExplanation;
     },
     get model() {
       return model;

@@ -1,7 +1,9 @@
+import { explainRatioComparison } from './model.ts';
 export function createViewModel(props = () => ({})) {
   let { comparisons } = $derived(props());
   let activeId = $state('strict-upper');
   let active = $derived(comparisons.find((item) => item.id === activeId) ?? comparisons[0]);
+  let moveExplanation = $derived(explainRatioComparison(active));
   const width = 720;
   const height = 300;
   const padding = { top: 22, right: 22, bottom: 42, left: 54 };
@@ -25,6 +27,9 @@ export function createViewModel(props = () => ({})) {
     },
     set activeId(value) {
       activeId = value;
+    },
+    get moveExplanation() {
+      return moveExplanation;
     },
     get active() {
       return active;

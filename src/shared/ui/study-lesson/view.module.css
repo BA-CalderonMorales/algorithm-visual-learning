@@ -229,3 +229,19 @@
     font-size: 11px;
   }
 }
+
+summary.scope {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .study-panel.scope {
+    padding: 8px;
+  }
+  .study-scroll.scope {
+    padding: 0;
+  }
+}

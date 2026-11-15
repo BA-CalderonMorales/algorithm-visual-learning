@@ -78,6 +78,8 @@
     @media(min-width:1101px) { .history-label { align-self:stretch; display:flex; align-items:center; justify-content:center; padding:8px 12px 8px 0; border:0; border-right:1px solid var(--theme-border, #3f3f46); border-radius:0; } body.embedded .history-label { grid-row:1 / span 2; } }
   </style>
   <link rel="stylesheet" href="walkthrough-theme.css">
+<link rel="stylesheet" href="move-explanations.css">
+<link rel="stylesheet" href="stable-controls.css">
 </head>
 <body>
 <main id="selection-sort">
@@ -92,6 +94,7 @@
 </main>
 <script>if(window.self!==window.top)document.body.classList.add('embedded');</script>
 <script src="motion-runtime.js"></script>
+<script src="move-explanations.js"></script>
 <script>
 (() => {
   const original=[8,1,4,9,5,3,7,2,6,0];
@@ -139,8 +142,8 @@
       const values=document.createElement('div'); values.className='history-array';
       item.a.forEach((value,i)=>{const position=document.createElement('div');position.className='history-position';const cell=document.createElement('div');cell.className=`history-cell ${item.tags?.[i]||''}`;cell.textContent=value;const indexLabel=document.createElement('span');indexLabel.className='history-index';indexLabel.textContent=i;const marker=document.createElement('span');marker.className='pointer-markers';marker.textContent=[item.i===i?'i':'',item.j===i?'j':''].filter(Boolean).join(' · ');position.append(cell,indexLabel,marker);values.appendChild(position);});
       if(item.pass!==null){const pill=document.createElement('span');pill.className='pass-pill';pill.textContent=`pass ${item.pass}`;values.appendChild(pill);}
-      const reason=document.createElement('div'); reason.className='history-reason'; reason.textContent=item.msg;
-      row.append(label,values,reason); history.appendChild(row);
+      const reason=document.createElement('div'); reason.className='history-reason'; WalkthroughReasoning.render(reason,'selection',item,index,index===step,states[index-1]);
+      const scene=document.createElement('div');scene.className='history-scene';scene.append(values,reason);row.append(label,scene); history.appendChild(row);
     });
     document.getElementById('back').disabled=step===0;
     document.getElementById('next').disabled=step===states.length-1;

@@ -20,9 +20,8 @@
       aria-label="{vm.collapsed ? 'Show' : 'Hide'} {label}"
       onclick={vm.toggle}
     >
-      <span class={styles.scope} aria-hidden="true">{vm.collapsed ? '☰' : '×'}</span><span
-        class={classNames(styles, 'toggle-label')}>Sections · {vm.currentLabel}</span
-      >
+      <span class={classNames(styles, 'toggle-label')}>{vm.currentLabel}</span>
+      <span class={styles.scope} aria-hidden="true">{vm.collapsed ? '▾' : '▴'}</span>
     </button>
     <div class={classNames(styles, 'section-options')} id="{idPrefix}-sections" hidden={vm.collapsed}>
       <StudyTabs {tabs} {selected} {label} {controls} {idPrefix} orientation="vertical" onSelect={vm.select} />

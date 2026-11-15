@@ -1,10 +1,9 @@
-import { onMount, tick } from 'svelte';
-import { revealWorkspace, headerOffset } from './model.ts';
+import { onMount } from 'svelte';
+import { headerOffset } from './model.ts';
 export function createViewModel(props) {
   let host = $state<HTMLElement | null>(null);
   let collapsed = $state(true);
   let stickyTop = $state(114);
-  let previous;
   const currentLabel = $derived(props().tabs.find((tab) => tab.id === props().selected)?.label ?? 'Sections');
   onMount(() => {
     const media = matchMedia('(max-width: 700px)');
@@ -23,7 +22,7 @@ export function createViewModel(props) {
       if (collapsed || event.key !== 'Escape') return;
       const focusedInside = rail()?.contains(document.activeElement);
       collapsed = true;
-      if (focusedInside) rail()?.querySelector<HTMLButtonElement>('.section-toggle')?.focus();
+      if (focusedInside) rail()?.querySelector<HTMLButtonElement>('.section-toggle')?.focus({ preventScroll: true });
     };
     update();
     document.addEventListener('pointerdown', dismissOutside, true);
@@ -38,24 +37,21 @@ export function createViewModel(props) {
     };
   });
   $effect(() => {
-    const selected = props().selected;
-    const changed = previous !== undefined && previous !== selected;
-    previous = selected;
-    if (changed) {
-      collapsed = true;
-      let active = true;
-      tick().then(() => {
-        if (active) revealWorkspace(host);
-      });
-      return () => {
-        active = false;
-      };
-    }
+    props().selected;
+    const rail = host?.querySelector(':scope > .section-rail');
+    const focusedInside = rail?.querySelector('.section-options')?.contains(document.activeElement);
+    collapsed = true;
+    if (focusedInside)
+      queueMicrotask(() => rail?.querySelector<HTMLButtonElement>('.section-toggle')?.focus({ preventScroll: true }));
   });
   return {
-    select(event, tab) {
+    select() {
       collapsed = true;
-      if (tab.id === props().selected) tick().then(() => revealWorkspace(host));
+      queueMicrotask(() =>
+        host
+          ?.querySelector<HTMLButtonElement>(':scope > .section-rail > .section-toggle')
+          ?.focus({ preventScroll: true }),
+      );
     },
     get stickyTop() {
       return stickyTop;

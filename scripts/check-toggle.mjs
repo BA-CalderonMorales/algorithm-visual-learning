@@ -16,7 +16,14 @@ for (const width of [1306, 390, 320]) {
     if (route !== 'algorithms/sorting') {
       const first = await page.locator('.library-panel > :first-child').boundingBox();
       const button = await menu.boundingBox();
-      assert.ok(first.x >= button.x + button.width, 'Content stays beside toggle');
+      if (width <= 700) {
+        const panel = await page.locator('.library-panel').boundingBox();
+        assert.ok(first.y >= button.y + button.height, 'Mobile content begins below the section selector');
+        assert.ok(Math.abs(panel.width - button.width) <= 1, 'Mobile section selector reserves no content column');
+        assert.ok(first.x - panel.x <= 12, 'Mobile content uses a small, even gutter');
+      } else {
+        assert.ok(first.x >= button.x + button.width, 'Wide directory content stays beside its toolbar selector');
+      }
     }
     const bounds = () => page.locator('.library-panel').boundingBox();
     const before = await bounds();

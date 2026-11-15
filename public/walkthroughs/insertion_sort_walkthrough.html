@@ -76,6 +76,8 @@
     @media(min-width:901px) { #insertion-sort .history-label { align-self:stretch; display:flex; align-items:center; justify-content:center; padding:8px 12px 8px 0; border:0; border-right:1px solid var(--theme-border, #3f3f46); border-radius:0; } body.embedded #insertion-sort .history-label { grid-row:1 / span 2; } }
   </style>
   <link rel="stylesheet" href="walkthrough-theme.css">
+<link rel="stylesheet" href="move-explanations.css">
+<link rel="stylesheet" href="stable-controls.css">
 </head>
 <body>
 <main id="insertion-sort">
@@ -87,15 +89,17 @@
 </main>
 <script>if(window.self!==window.top)document.body.classList.add('embedded');</script>
 <script src="motion-runtime.js"></script>
+<script src="move-explanations.js"></script>
 <script>
 (() => {
   const original = [4,7,8,2,8,9,5,6,3,1];
   let states = [], step = 0;
   function build(values) {
+    let heldKey = null;
     const a = values.slice(), trace = [{a:a.slice(), tags:{0:'sorted'}, msg:'Start with the first value as the sorted portion.',i:null,j:null}];
-    const add = (msg,tags={},focus=[],i=null,j=null) => trace.push({a:a.slice(),tags,focus,msg,i,j});
+    const add = (msg,tags={},focus=[],i=null,j=null) => trace.push({a:a.slice(),tags,focus,msg,i,j,key:heldKey});
     for (let current=1; current<a.length; current++) {
-      const key=a[current];
+      const key=a[current]; heldKey=key;
       let pos=current-1;
       let shifted=false;
       while(pos>=0 && a[pos]>key) {
@@ -116,7 +120,7 @@
     const el=document.getElementById('array'); el.replaceChildren();
     s.a.forEach((value,i)=>{ const item=document.createElement('div'); item.className='item'; const tag=s.tags?.[i]||''; if(tag==='sorted') item.classList.add('sorted'); if(tag==='key') item.classList.add('key'); if(tag==='compare') item.classList.add('compare'); if(tag==='shift') item.classList.add('shift'); item.innerHTML=`<div class="tag">${tag}</div><div class="box">${value}</div><div class="index">${i}</div>`; el.appendChild(item); });
     const history=document.getElementById('history'); history.replaceChildren();
-    states.slice(0,step+1).forEach((state,index)=>{ const row=document.createElement('div'); row.className='history-row'+(index===step?' current':''); const label=document.createElement('div'); label.className='history-label'; label.textContent=`Step ${index+1}`; const values=document.createElement('div'); values.className='history-array'; state.a.forEach((value,i)=>{ const position=document.createElement('div');position.className='history-position';const cell=document.createElement('div'); const tag=state.tags?.[i]||''; cell.className=`history-cell ${tag}`; cell.textContent=value;const indexLabel=document.createElement('span');indexLabel.className='history-index';indexLabel.textContent=i;const marker=document.createElement('span');marker.className='pointer-markers';marker.textContent=[state.i===i?'i':'',state.j===i?'j':''].filter(Boolean).join(' · ');position.append(cell,indexLabel,marker);values.appendChild(position); }); const reason=document.createElement('div'); reason.className='history-reason'; reason.textContent=state.msg; row.append(label,values,reason); history.appendChild(row); });
+    states.slice(0,step+1).forEach((state,index)=>{ const row=document.createElement('div'); row.className='history-row'+(index===step?' current':''); const label=document.createElement('div'); label.className='history-label'; label.textContent=`Step ${index+1}`; const values=document.createElement('div'); values.className='history-array'; state.a.forEach((value,i)=>{ const position=document.createElement('div');position.className='history-position';const cell=document.createElement('div'); const tag=state.tags?.[i]||''; cell.className=`history-cell ${tag}`; cell.textContent=value;const indexLabel=document.createElement('span');indexLabel.className='history-index';indexLabel.textContent=i;const marker=document.createElement('span');marker.className='pointer-markers';marker.textContent=[state.i===i?'i':'',state.j===i?'j':''].filter(Boolean).join(' · ');position.append(cell,indexLabel,marker);values.appendChild(position); }); const reason=document.createElement('div'); reason.className='history-reason'; WalkthroughReasoning.render(reason,'insertion',state,index,index===step,states[index-1]); const scene=document.createElement('div');scene.className='history-scene';scene.append(values,reason);row.append(label,scene); history.appendChild(row); });
     document.getElementById('back').disabled=step===0; document.getElementById('next').disabled=step===states.length-1;
     const currentRow=history.querySelector('.history-row.current');
     const stage=document.querySelector('.stage');

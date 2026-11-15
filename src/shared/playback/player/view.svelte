@@ -1,5 +1,6 @@
 <script>
   import styles from './view.module.css';
+  import MoveExplanation from '../../ui/move-explanation/view.svelte';
   import { classNames } from '../../ui/class-names.ts';
   import NavigationLink from '../../ui/navigation-link/view.svelte';
   import { createViewModel } from './view-model.svelte.ts';
@@ -36,54 +37,6 @@
   bind:this={vm.player}
   aria-label="{vm.selectedFilm.title} animation player"
 >
-  <header class={classNames(styles, 'scene-heading')}>
-    <div class={classNames(styles, 'scene-meta')}>
-      <span class={classNames(styles, 'phase')}>{vm.scene.phase}</span>
-      <span class={styles.scope} aria-label="Scene progress">{vm.scene.progress}</span>
-    </div>
-    <h2 class={styles.scope}>{vm.current.scene.title}</h2>
-    {#if vm.examples}
-      <label class={classNames(styles, 'film-example')}>
-        {film.id === 'master' ? 'Recurrence' : 'Example'}
-        <select
-          class={styles.scope}
-          bind:value={vm.variant}
-          onchange={vm.changeVariant}
-          aria-label={film.id === 'master' ? 'Recurrence' : 'Visualization example'}
-        >
-          {#each vm.examples as choice}<option class={styles.scope} value={choice.id}>{choice.label}</option>{/each}
-        </select>
-      </label>
-    {/if}
-    <div class={classNames(styles, 'scene-context')}>
-      {#if vm.scene.boundary}<span class={styles.scope}>{vm.scene.boundary}</span>{/if}
-      {#each vm.scene.facts ?? [] as fact}<span class={styles.scope} style:color={vm.playPalette[fact.role]}
-          >{fact.label}: <strong class={styles.scope}>{fact.value}</strong></span
-        >{/each}
-      {#if vm.scene.minimum != null}<span class={classNames(styles, 'minimum')}
-          >Smallest found: <strong class={styles.scope}>{vm.scene.minimum}</strong></span
-        >{/if}
-    </div>
-  </header>
-
-  <div
-    class={classNames(styles, 'film-stage', { sorting: vm.isSorting, compact: vm.compact })}
-    style:--stage-aspect={vm.stageAspect}
-  >
-    <canvas class={styles.scope} bind:this={vm.canvas} aria-label="{vm.current.scene.title}. {vm.current.scene.caption}"
-      >{vm.current.scene.caption}</canvas
-    >
-  </div>
-  <p class={classNames(styles, 'film-scene-caption')}>
-    {vm.voiceActive ? vm.clips[vm.current.index].text : vm.current.scene.caption}
-  </p>
-
-  <div class={classNames(styles, 'film-key')} aria-label="Animation colors">
-    {#each vm.colorKey as [role, name]}<span class={styles.scope}
-        ><i class={styles.scope} style:background={vm.playPalette[role]}></i>{name}</span
-      >{/each}
-  </div>
-
   <div class={classNames(styles, 'player-bar', { 'film-narration': vm.isSorting })}>
     <div class={classNames(styles, 'film-controls')} aria-label="Playback controls">
       <button
@@ -129,12 +82,13 @@
           aria-pressed={vm.voiceOn}
           title={vm.voiceOn ? 'Turn voice off (AI-generated Echo)' : 'Turn voice on (AI-generated Echo)'}>♫</button
         >
-        {#if vm.voiceOn && vm.voiceAvailable}<button
-            class={classNames(styles, 'icon-button')}
-            onclick={vm.replayNarration}
-            aria-label="Replay narration"
-            title="Replay this scene’s voice">↺♫</button
-          >{/if}
+        <button
+          class={classNames(styles, 'icon-button')}
+          disabled={!vm.voiceOn || !vm.voiceAvailable}
+          onclick={vm.replayNarration}
+          aria-label="Replay narration"
+          title="Replay this scene’s voice">↺♫</button
+        >
       {/if}
       <label class={classNames(styles, 'film-speed')}
         ><span class={classNames(styles, 'visually-hidden')}>Speed</span><select
@@ -187,6 +141,55 @@
       >
         {vm.status.message}
       </p>{/if}
+  </div>
+
+  <div
+    class={classNames(styles, 'film-stage', { sorting: vm.isSorting, compact: vm.compact })}
+    style:--stage-aspect={vm.stageAspect}
+  >
+    <header class={classNames(styles, 'scene-heading')}>
+      {#if vm.examples}
+        <label class={classNames(styles, 'film-example')}>
+          {film.id === 'master' ? 'Recurrence' : 'Example'}
+          <select
+            class={styles.scope}
+            bind:value={vm.variant}
+            onchange={vm.changeVariant}
+            aria-label={film.id === 'master' ? 'Recurrence' : 'Visualization example'}
+          >
+            {#each vm.examples as choice}<option class={styles.scope} value={choice.id}>{choice.label}</option>{/each}
+          </select>
+        </label>
+      {/if}
+      <div class={classNames(styles, 'scene-meta')}>
+        <span class={classNames(styles, 'phase')}>{vm.scene.phase}</span>
+        <span class={styles.scope} aria-label="Scene progress">{vm.scene.progress}</span>
+      </div>
+      <h2 class={styles.scope}>{vm.current.scene.title}</h2>
+      <div class={classNames(styles, 'scene-context')}>
+        {#if vm.scene.boundary}<span class={styles.scope}>{vm.scene.boundary}</span>{/if}
+        {#each vm.scene.facts ?? [] as fact}<span class={styles.scope} style:color={vm.playPalette[fact.role]}
+            >{fact.label}: <strong class={styles.scope}>{fact.value}</strong></span
+          >{/each}
+        {#if vm.scene.minimum != null}<span class={classNames(styles, 'minimum')}
+            >Smallest found: <strong class={styles.scope}>{vm.scene.minimum}</strong></span
+          >{/if}
+      </div>
+    </header>
+
+    <div class={classNames(styles, 'film-scene-caption')} aria-live="polite">
+      {#if vm.voiceActive}<p class={styles.scope}>{vm.clips[vm.current.index].text}</p>{/if}
+      <MoveExplanation explanation={vm.moveExplanation} heading={vm.current.scene.title} />
+    </div>
+    <canvas class={styles.scope} bind:this={vm.canvas} aria-label="{vm.current.scene.title}. {vm.current.scene.caption}"
+      >{vm.current.scene.caption}</canvas
+    >
+  </div>
+
+  <div class={classNames(styles, 'film-key')} aria-label="Animation colors">
+    {#each vm.colorKey as [role, name]}<span class={styles.scope}
+        ><i class={styles.scope} style:background={vm.playPalette[role]}></i>{name}</span
+      >{/each}
   </div>
 
   <details class={classNames(styles, 'more')}>

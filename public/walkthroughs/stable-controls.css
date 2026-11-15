@@ -1,0 +1,110 @@
+/* Keep touch controls above changing scene content and give the diagram its width. */
+@media (max-width: 700px) {
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: 7px;
+    padding: 8px;
+  }
+
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) :is(.controls, .toolbar) {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-self: start;
+    gap: 5px;
+    padding: 5px;
+  }
+
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) :is(.controls, .toolbar) button {
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    padding: 4px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) :is(.step, .status) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) .legend {
+    grid-column: 1;
+    grid-row: 3;
+    padding-inline: 0;
+  }
+
+  body.embedded :is(#selection-sort, #insertion-sort, #shell-sort, #tim-sort, main) :is(.stage, .ledger) {
+    grid-column: 1;
+    grid-row: 4;
+    min-width: 0;
+    padding: 8px;
+  }
+
+  #quick-sort-walkthrough {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    gap: 7px;
+    padding: 8px;
+  }
+
+  #quick-sort-walkthrough > .controls {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+  }
+
+  #quick-sort-walkthrough .controls > button,
+  #quick-sort-walkthrough .controls > .preset-menu,
+  #quick-sort-walkthrough .controls .preset-menu summary {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  #quick-sort-walkthrough .controls .preset-menu {
+    grid-column: auto;
+  }
+
+  #quick-sort-walkthrough .preset-options {
+    top: 44px;
+  }
+
+  #quick-sort-walkthrough .preset-options button {
+    min-height: 44px;
+    height: auto;
+  }
+
+  #quick-sort-walkthrough > .phases {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+  }
+
+  #quick-sort-walkthrough > #qs-step {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  #quick-sort-walkthrough > .legend {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+    padding-inline: 0;
+  }
+
+  #quick-sort-walkthrough > .study-stage {
+    grid-column: 1;
+    grid-row: 5;
+    width: 100%;
+    margin: 0;
+    padding: 8px;
+  }
+}

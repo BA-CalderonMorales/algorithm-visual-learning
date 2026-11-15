@@ -97,7 +97,7 @@ export const lessons = [
     'dp[r][c] is the largest all-one square ending at that cell.',
     'Grid [[1,1],[1,1]]',
     [
-      'border ones → side length 1 :: No larger square can end on the outer border.',
+      'first-row/first-column ones → side length 1 :: No larger square can end in the first row or first column.',
       'bottom-right → 1 + min(1,1,1) = 2 :: All three supporting neighbors allow growth.',
       'area = 2² = 4 :: Convert maximum side length to area.',
     ],

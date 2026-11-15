@@ -42,10 +42,9 @@ export const entries = [
     title: 'Data structures',
     question: 'What does the representation make easy?',
     href: '#/structures',
-    description:
-      'Separate the List ADT, Python object references, array slots, and linked nodes. Preserve links while inserting.',
+    description: 'Explore linked lists, stacks, queues, search trees, AVL rotations, and B-tree repairs.',
     links: [
-      { title: 'The List ADT', href: '#/structures/list-adt' },
+      { title: 'AVL rotations', href: '#/structures/avl' },
       { title: 'Insert a node', href: '#/structures/list-insertion/visualize' },
       { title: 'All data structures', href: '#/structures' },
     ],

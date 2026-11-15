@@ -1,5 +1,6 @@
 <script>
   import styles from './view.module.css';
+  import MoveExplanation from '../../../../shared/ui/move-explanation/view.svelte';
   import { classNames } from '../../../../shared/ui/class-names.ts';
 
   let { comparisons } = $props();
@@ -30,6 +31,7 @@
     >
   </div>
   <div class={classNames(styles, 'ratio-chart-wrap')}>
+    <MoveExplanation explanation={vm.moveExplanation} />
     <svg
       class={classNames(styles, 'ratio-chart')}
       viewBox="0 0 {vm.width} {vm.height}"
@@ -85,9 +87,6 @@
       >
     </svg>
   </div>
-  <p class={classNames(styles, 'ratio-conclusion')}>
-    <span class={styles.scope}>What to notice</span>{vm.active.conclusion}
-  </p>
   <p class={classNames(styles, 'ratio-footnote')}>
     The vertical scale fits the selected comparison, so compare the curve’s trend—not its height across different
     choices.

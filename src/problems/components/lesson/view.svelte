@@ -5,6 +5,7 @@
   import TabWorkspace from '../../../shared/ui/tab-workspace/view.svelte';
   import NavigationLink from '../../../shared/ui/navigation-link/view.svelte';
   import CodeWorkbench from '../../../shared/ui/code-workbench/view.svelte';
+  import MoveExplanation from '../../../shared/ui/move-explanation/view.svelte';
   import { problemLabs } from '../../code-traces.ts';
   import { patterns } from '../../catalog/model.ts';
   import { createViewModel } from './view-model.svelte.ts';
@@ -62,12 +63,6 @@
           {#if problemLabs[vm.lesson.id]}{#key vm.lesson.id}<CodeWorkbench
                 definition={problemLabs[vm.lesson.id]}
               />{/key}{:else}
-            <p class={classNames(styles, 'overline')}>Step {vm.step + 1} of {vm.lesson.trace.length}</p>
-            <p class={styles.scope}>{vm.lesson.example}</p>
-            {#key vm.step}<div class={classNames(styles, 'scene')} aria-live="polite" aria-atomic="true">
-                <h2 class={styles.scope}>{vm.scene.state}</h2>
-                <p class={styles.scope}>{vm.scene.why}</p>
-              </div>{/key}
             <div class={classNames(styles, 'controls')}>
               <button class={styles.scope} disabled={vm.step === 0} onclick={() => vm.move(-1)}
                 >← Previous decision</button
@@ -75,10 +70,11 @@
                 >Next decision →</button
               >
             </div>
-            <p class={classNames(styles, 'invariant')}>
-              <strong class={styles.scope}>Still true:</strong>
-              {vm.lesson.invariant}
-            </p>
+            <p class={classNames(styles, 'overline')}>Step {vm.step + 1} of {vm.lesson.trace.length}</p>
+            <p class={styles.scope}>{vm.lesson.example}</p>
+            {#key vm.step}<div class={classNames(styles, 'scene')} aria-live="polite" aria-atomic="true">
+                <MoveExplanation explanation={vm.explanation} />
+              </div>{/key}
             <NavigationLink href={vm.tabs[2].href} label="Try without the trace" />
           {/if}
         {:else}

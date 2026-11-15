@@ -1,5 +1,6 @@
 <script>
   import styles from './view.module.css';
+  import MoveExplanation from '../move-explanation/view.svelte';
   import { classNames } from '../class-names.ts';
   import { createViewModel } from './view-model.svelte.ts';
   let { definition } = $props();
@@ -48,13 +49,31 @@
         ><input class={styles.scope} type="checkbox" bind:checked={vm.predicting} />Predict before advancing</label
       >{/if}
   </form>
+  <div class={classNames(styles, 'controls')} role="group" aria-label="Trace controls">
+    <button
+      class={styles.scope}
+      aria-label={definition.followPointer ? 'Previous decision' : undefined}
+      disabled={vm.index === 0}
+      onclick={() => vm.move(-1)}>← Previous decision</button
+    >
+    <button
+      class={styles.scope}
+      aria-label={definition.followPointer ? 'Next decision' : undefined}
+      disabled={!vm.next || (vm.predicting && (!vm.checked || !vm.correct))}
+      onclick={() => vm.move(1)}>Next decision →</button
+    >
+    <button
+      class={styles.scope}
+      onclick={vm.restart}
+      aria-label={definition.followPointer ? 'Restart trace' : undefined}>Restart trace</button
+    >
+  </div>
   {#if vm.error}<p class={classNames(styles, 'error')} role="alert">{vm.error}</p>{/if}
   {#if !definition.followPointer}<p class={classNames(styles, 'note')}>
       {#if vm.current.nodes}Blue: active node · Solid: next · Dashed: prev.
       {:else}Blue: active · Purple: current group · Green: completed.{/if}
     </p>
     <p class={classNames(styles, 'trace-meta')}>Decision {vm.index + 1} / {vm.trace.scenes.length}</p>
-    {#if !vm.predicting}<p class={classNames(styles, 'explanation')} aria-live="polite">{vm.current.why}</p>{/if}
   {/if}
   {#if !definition.followPointer && vm.predicting && vm.next}<fieldset class={classNames(styles, 'question')}>
       <legend class={styles.scope}
@@ -70,45 +89,22 @@
         >{/each}
     </fieldset>
     <button class={styles.scope} disabled={vm.choice === null} onclick={vm.check}>Check prediction</button
-    >{#if vm.checked}<p class={classNames(styles, 'feedback')} role="status">
+    >{#if vm.checked}<div class={classNames(styles, 'feedback')} role="status">
         <strong class={styles.scope}
           >{vm.correct ? 'That follows from this state.' : 'Reconsider the branch or reference being changed.'}</strong
         >
-        {vm.next.question?.explanation ?? vm.next.why}
-      </p>{/if}{/if}
-  {#if !definition.followPointer}<div class={classNames(styles, 'controls')}>
-      <button class={styles.scope} disabled={vm.index === 0} onclick={() => vm.move(-1)}>← Previous decision</button
-      ><button
-        class={styles.scope}
-        disabled={!vm.next || (vm.predicting && (!vm.checked || !vm.correct))}
-        onclick={() => vm.move(1)}>Next decision →</button
-      ><button class={styles.scope} onclick={vm.restart}>Restart trace</button>
-    </div>{/if}
+        <MoveExplanation explanation={vm.nextExplanation} />
+      </div>{/if}{/if}
   <div class={classNames(styles, 'workspace', { balanced: definition.followPointer })}>
     <div class={classNames(styles, 'state')}>
-      {#if definition.followPointer}<div class={classNames(styles, 'state-heading')}>
-          <h3 class={styles.scope}>{vm.current.title}</h3>
-          <div class={classNames(styles, 'controls')} aria-label="Trace controls">
-            <button
-              class={styles.scope}
-              aria-label="Previous decision"
-              title="Previous decision"
-              disabled={vm.index === 0}
-              onclick={() => vm.move(-1)}
-              >←<span class={classNames(styles, 'button-tooltip')}>Previous decision</span></button
-            ><button
-              class={styles.scope}
-              aria-label="Next decision"
-              title="Next decision"
-              disabled={!vm.next}
-              onclick={() => vm.move(1)}
-              >→<span class={classNames(styles, 'button-tooltip')}>Next decision</span></button
-            ><button class={styles.scope} aria-label="Restart trace" title="Restart trace" onclick={vm.restart}
-              >↻<span class={classNames(styles, 'button-tooltip')}>Restart trace</span></button
-            >
-          </div>
-        </div>{:else}<h3 class={styles.scope}>{vm.current.title}</h3>{/if}
       <div class={classNames(styles, 'diagram')} bind:this={vm.stage}>
+        <h3 class={styles.scope}>{vm.current.title}</h3>
+        {#if definition.followPointer}<div class={classNames(styles, 'decision-caption')} aria-live="polite">
+            <span class={styles.scope}>Decision {vm.index + 1} / {vm.trace.scenes.length}</span>
+            <MoveExplanation explanation={vm.explanation} heading={vm.current.title} />
+          </div>{:else if !vm.predicting}<div class={classNames(styles, 'explanation')} aria-live="polite">
+            <MoveExplanation explanation={vm.explanation} heading={vm.current.title} />
+          </div>{/if}
         <svg
           class={styles.scope}
           viewBox="0 0 {vm.current.grid?.length
@@ -203,10 +199,6 @@
           {/if}
         </svg>
       </div>
-      {#if definition.followPointer}<p class={classNames(styles, 'decision-caption')} aria-live="polite">
-          <span class={styles.scope}>Decision {vm.index + 1} / {vm.trace.scenes.length}</span>
-          {vm.current.why}
-        </p>{/if}
       <dl class={classNames(styles, 'variables')}>
         {#each Object.entries(vm.current.variables) as [key, value]}<div class={styles.scope}>
             <dt class={styles.scope}>{key}</dt>

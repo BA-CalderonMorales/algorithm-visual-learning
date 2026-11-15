@@ -126,3 +126,13 @@
 .library-panel:not(.edge-to-edge).scope {
   padding-inline-start: 64px;
 }
+
+@media (max-width: 700px) {
+  .library-panel.scope,
+  .library-panel:not(.edge-to-edge).scope {
+    padding-inline: 10px;
+  }
+  .library-panel.edge-to-edge.scope {
+    padding: 0;
+  }
+}

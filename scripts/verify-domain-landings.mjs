@@ -85,10 +85,10 @@ try {
       await page.waitForTimeout(50);
       await exposeSectionTabs(page);
       assert.ok(await page.getByRole('tab', { name: 'Examples', exact: true }).isVisible());
-      await page.getByRole('tab', { name: 'Examples', exact: true }).click();
+      const beforeSelection = await page.evaluate(() => scrollY);
+      await page.getByRole('tab', { name: 'Visualize', exact: true }).click();
       await page.waitForTimeout(80);
-      const contentTop = await page.locator('.study-panel').evaluate((n) => n.getBoundingClientRect().top);
-      assert.ok(contentTop >= 50 && contentTop < 350, `new material begins beneath header: ${contentTop}`);
+      assert.equal(await page.evaluate(() => scrollY), beforeSelection, 'Selecting the current view preserves the reading position');
     }
     await page.screenshot({ path: `../../outputs/navigation-preview/sections-${width}.png`, fullPage: true });
     console.log(

@@ -176,7 +176,7 @@ try {
           const button = el.closest('.intro-heading').querySelector('button').getBoundingClientRect();
           return Math.abs(title.top + title.height / 2 - button.top - button.height / 2) < 1;
         }),
-        'Intro title and eye icon are vertically aligned',
+        `Intro title and eye icon are vertically aligned: ${route} at ${width}px`,
       );
       const anchor = await show.boundingBox();
       const originalButton = await show.elementHandle();

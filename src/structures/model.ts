@@ -1,7 +1,19 @@
 export const collection = {
   title: 'Data structures',
-  intro: 'Separate the operations a list promises from the memory layout that implements them.',
-  topics: ['list-adt', 'python-lists', 'list-storage', 'list-traversal', 'list-insertion'],
+  intro: 'Trace the change. Explain what stays true. Test your reasoning.',
+  topics: [
+    'linked-list',
+    'stack',
+    'queue',
+    'trees',
+    'avl',
+    'b-tree',
+    'list-adt',
+    'python-lists',
+    'list-storage',
+    'list-traversal',
+    'list-insertion',
+  ],
   bridge:
     'A representation explains which operations are cheap. Connect its invariants to algorithm correctness and resource bounds.',
   links: [

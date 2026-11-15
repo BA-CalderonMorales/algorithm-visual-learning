@@ -1,5 +1,6 @@
 <script>
   import styles from './view.module.css';
+  import StructureTrace from '../../../structures/components/trace/view.svelte';
   import { classNames } from '../class-names.ts';
   import ConceptFilm from '../../playback/player/view.svelte';
   import StudyMath from '../math/view.svelte';
@@ -33,7 +34,7 @@
     >
       {#if view === 'visualize'}
         <div class={classNames(styles, 'study-visual-scroll')}>
-          {#if lab}<CodeWorkbench definition={lab} />
+          {#if lesson.trace}<StructureTrace topic={lesson.id} />{:else if lab}<CodeWorkbench definition={lab} />
             {#if lesson.domain !== 'structures'}<AnimationDisclosure label="Explore the concept animation"
                 ><ConceptFilm {film} {variants} {legend} embedded lessonPlayer />
               </AnimationDisclosure>{/if}{:else if lesson.id === 'asymptotic'}<AsymptoticRatio
@@ -53,6 +54,7 @@
         {/if}
         <div class={classNames(styles, 'study-scroll')} bind:this={vm.scroller}>
           {#if view === 'understand'}
+            {#if lesson.trace}<StructureTrace topic={lesson.id} />{/if}
             <div class={classNames(styles, 'study-lead')}>
               <h2 class={styles.scope}>{lesson.question}</h2>
               <p class={styles.scope}>{lesson.idea}</p>
@@ -65,23 +67,34 @@
               {#each lesson.flow as step, index}<li class={styles.scope}>
                   <span class={classNames(styles, 'flow-number')}>{index + 1}</span>
                   <div class={styles.scope}>
-                    <h3 class={styles.scope}>{step.title}</h3>
-                    <p class={styles.scope}>{step.body}</p>
+                    {#if lesson.trace}
+                      <details class={styles.scope}>
+                        <summary class={styles.scope}>{step.title}</summary>
+                        <p class={styles.scope}>{step.body}</p>
+                      </details>
+                    {:else}<h3 class={styles.scope}>{step.title}</h3>
+                      <p class={styles.scope}>{step.body}</p>{/if}
                   </div>
                 </li>{/each}
             </ol>
-            <dl class={classNames(styles, 'study-facts')}>
-              {#each lesson.facts as fact}<div class={styles.scope}>
-                  <dt class={styles.scope}>{fact.label}</dt>
-                  <dd class={styles.scope}>{fact.body}</dd>
-                </div>{/each}
-            </dl>
+            <details class={styles.scope} open={!lesson.trace}>
+              <summary class={styles.scope}>Costs, conventions, and tradeoffs</summary>
+              <dl class={classNames(styles, 'study-facts')}>
+                {#each lesson.facts as fact}<div class={styles.scope}>
+                    <dt class={styles.scope}>{fact.label}</dt>
+                    <dd class={styles.scope}>{fact.body}</dd>
+                  </div>{/each}
+              </dl>
+            </details>
             <p class={classNames(styles, 'study-caution')}>
               <strong class={styles.scope}>Watch for this.</strong>
               {lesson.caution}
             </p>
             <div class={classNames(styles, 'study-next')}>
-              <NavigationLink href={vm.lessonHref(lesson, 'visualize')} label="See it happen" />
+              {#if lesson.trace}<NavigationLink
+                  href={vm.lessonHref(lesson, 'examples')}
+                  label="Try a worked example"
+                />{:else}<NavigationLink href={vm.lessonHref(lesson, 'visualize')} label="See it happen" />{/if}
             </div>
           {:else if view === 'examples'}
             <div class={classNames(styles, 'study-lead')}>

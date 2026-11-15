@@ -79,50 +79,6 @@
   margin: 0;
   border-bottom: 1px solid var(--line);
 }
-.state-heading.scope {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.state-heading h3.scope {
-  min-width: 0;
-  border-bottom: 0;
-  padding-right: 0;
-}
-.state-heading .controls.scope {
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  gap: 4px;
-  margin: 6px 8px 6px 0;
-}
-.state-heading .controls button.scope {
-  position: relative;
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  padding: 4px;
-  font-size: 20px;
-  line-height: 1;
-}
-.button-tooltip.scope {
-  position: absolute;
-  right: -1px;
-  bottom: calc(100% + 6px);
-  z-index: 4;
-  padding: 6px 8px;
-  border: 1px solid var(--theme-border, #3c4653);
-  background: var(--theme-surface-1, #202127);
-  color: var(--theme-ink, #eee);
-  font: 12px/1.3 system-ui;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-}
-.state-heading .controls button:hover .button-tooltip.scope,
-.state-heading .controls button:focus-visible .button-tooltip.scope {
-  opacity: 1;
-}
 .diagram.scope {
   padding: 8px;
   min-width: 0;
@@ -288,7 +244,6 @@
   color: var(--muted);
   font-size: 12px;
 }
-.explanation.scope,
 .feedback.scope {
   border-left: 3px solid var(--blue);
   padding: 14px;
@@ -327,10 +282,22 @@ select:focus-visible.scope {
   outline-offset: 3px;
 }
 .controls.scope {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0;
+  position: sticky;
+  top: var(--visual-controls-top, var(--section-top, 114px));
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 8px;
+  margin: 0 0 12px;
+  background: var(--theme-surface-1, #202127);
+}
+.controls button.scope {
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px;
 }
 .error.scope {
   color: var(--theme-ink-red, #ffb1be);
@@ -360,4 +327,28 @@ input[type='radio'].scope {
   .current-pointer.scope {
     transition: none;
   }
+}
+
+.explanation.scope {
+  margin-block: 12px;
+}
+
+@media (max-width: 700px) {
+  .code-workbench.scope {
+    padding: 10px;
+  }
+  .controls.scope {
+    top: var(--visual-controls-top, var(--section-top, 57px));
+  }
+  .controls button.scope {
+    font-size: 12px;
+  }
+}
+
+.diagram.scope .decision-caption.scope {
+  border-top: 0;
+  padding: 0 6px;
+}
+.diagram.scope .explanation.scope {
+  margin: 0 6px;
 }

@@ -72,6 +72,8 @@
     @media(min-width:1101px) { .row-label { align-self:stretch; display:flex; align-items:center; justify-content:center; padding:8px 12px 8px 0; border:0; border-right:1px solid var(--theme-border, #3f3f46); border-radius:0; } body.embedded .row-label { grid-row:1 / span 2; } body.embedded .reason { grid-column:2; } }
   </style>
   <link rel="stylesheet" href="walkthrough-theme.css">
+<link rel="stylesheet" href="move-explanations.css">
+<link rel="stylesheet" href="stable-controls.css">
 </head>
 <body>
 <main>
@@ -86,6 +88,7 @@
 </main>
 <script>if(window.self!==window.top)document.body.classList.add('embedded');</script>
 <script src="motion-runtime.js"></script>
+<script src="move-explanations.js"></script>
 <script>
 (() => {
   const original=[8,1,4,9,5,3,7,2,6,0];
@@ -109,8 +112,8 @@
         const chosen=fromLeft?left[li++]:right[ri++];out.push(chosen);
         add(`Take ${chosen} from the ${fromLeft?'left':'right'} half. The merged result now begins [${out.join(', ')}].`,{...context,phase:'take',chosenSide:fromLeft?'left':'right',i:li<left.length?lo+li:null,j:ri<right.length?mid+1+ri:null,out:out.slice()});
       }
-      while(li<left.length){out.push(left[li++]);add(`Copy remaining left value ${out[out.length-1]} into the merged result.`,{...context,phase:'take',chosenSide:'left',out:out.slice()});}
-      while(ri<right.length){out.push(right[ri++]);add(`Copy remaining right value ${out[out.length-1]} into the merged result.`,{...context,phase:'take',chosenSide:'right',out:out.slice()});}
+      while(li<left.length){out.push(left[li++]);add(`Copy remaining left value ${out[out.length-1]} into the merged result.`,{...context,phase:'take',chosenSide:'left',remainder:true,out:out.slice()});}
+      while(ri<right.length){out.push(right[ri++]);add(`Copy remaining right value ${out[out.length-1]} into the merged result.`,{...context,phase:'take',chosenSide:'right',remainder:true,out:out.slice()});}
       for(let i=0;i<out.length;i++)a[lo+i]=out[i];
       add(`Write the merged result back into indices ${lo}–${hi}: [${out.join(', ')}].`,{...context,phase:'done',out:out.slice()});
     }
@@ -156,8 +159,8 @@
       }
       const reason=document.createElement('div');reason.className='reason';
       const badge=document.createElement('span');badge.className='badge';badge.textContent=item.phase==='split'?`split ${item.lo}–${item.hi}`:item.phase==='leaf'?'base case':item.phase==='final'?'sorted':item.left?`merge ${item.lo}–${item.hi}`:'original';
-      reason.appendChild(badge);const words=document.createElement('div');words.textContent=item.msg;reason.appendChild(words);
-      row.append(label,visual,reason);history.appendChild(row);
+      reason.appendChild(badge);const words=document.createElement('div');WalkthroughReasoning.render(words,'merge',item,index,index===step,states[index-1]);reason.appendChild(words);
+      const scene=document.createElement('div');scene.className='history-scene';scene.append(visual,reason);row.append(label,scene);history.appendChild(row);
     });
     document.getElementById('back').disabled=step===0;document.getElementById('next').disabled=step===states.length-1;
     const current=history.querySelector('.row.current'),stage=document.querySelector('.stage');if(current&&stage)requestAnimationFrame(()=>{const stageRect=stage.getBoundingClientRect(),rowRect=current.getBoundingClientRect();const target=stage.scrollTop+rowRect.top-stageRect.top-(stage.clientHeight-current.offsetHeight)/2;stage.scrollTop=Math.max(0,Math.min(target,stage.scrollHeight-stage.clientHeight));});

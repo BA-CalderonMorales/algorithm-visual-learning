@@ -1,4 +1,5 @@
 import { findCatalogLesson, catalogHref } from '../../catalog/model.ts';
+import { describePatternMove } from './model.ts';
 export function createViewModel(props) {
   const lesson = $derived(findCatalogLesson(props().topic));
   let step = $state(0);
@@ -8,6 +9,7 @@ export function createViewModel(props) {
   const offset = $derived((lesson?.id.length ?? 0) % 3);
   const options = $derived(lesson?.options.map((_, i) => lesson.options[(i + offset) % 3]) ?? []);
   const correct = $derived(choice !== null && (choice + offset) % 3 === lesson?.answer);
+  const explanation = $derived(describePatternMove(lesson, step));
   const scene = $derived(lesson?.trace[step]);
   const tabs = $derived(
     ['understand', 'play', 'practice'].map((id) => ({
@@ -17,6 +19,9 @@ export function createViewModel(props) {
     })),
   );
   return {
+    get explanation() {
+      return explanation;
+    },
     get lesson() {
       return lesson;
     },

@@ -1,5 +1,6 @@
 <script>
   import styles from './view.module.css';
+  import MoveExplanation from '../../../shared/ui/move-explanation/view.svelte';
   import { classNames } from '../../../shared/ui/class-names.ts';
   import NavigationLink from '../../../shared/ui/navigation-link/view.svelte';
 
@@ -57,12 +58,15 @@
   </div>
 
   <div class={classNames(styles, 'growth-chart-layout')}>
-    <div
-      class={classNames(styles, 'growth-chart-wrap')}
-      role="img"
-      aria-label="Theoretical dominant-operation growth chart for {algorithmName}"
-    >
-      <canvas class={styles.scope} bind:this={vm.chartCanvas} aria-hidden="true"></canvas>
+    <div class={classNames(styles, 'growth-chart-wrap')}>
+      <MoveExplanation explanation={vm.moveExplanation} />
+      <div
+        class={classNames(styles, 'growth-plot')}
+        role="img"
+        aria-label="Theoretical dominant-operation growth chart for {algorithmName}"
+      >
+        <canvas class={styles.scope} bind:this={vm.chartCanvas} aria-hidden="true"></canvas>
+      </div>
     </div>
     <aside class={classNames(styles, 'growth-key')} aria-label="Toggle chart cases">
       <p class={classNames(styles, 'growth-key-title')}>Show cases</p>
@@ -112,17 +116,20 @@
     {/each}
   </div>
 
-  {#if algorithmId === 'counting'}
-    <p class={classNames(styles, 'growth-note')}>
-      {vm.model.note} Here k is the selected range width ({vm.rangeWidth}).
-    </p>
-  {:else if algorithmId === 'shell'}
-    <p class={classNames(styles, 'growth-note')}>
-      {vm.model.note} The selected sequence has {vm.countShellGaps(vm.inputSize, gapSequence)} gaps at n = {vm.inputSize}.
-    </p>
-  {:else}
-    <p class={classNames(styles, 'growth-note')}>{vm.model.note}</p>
-  {/if}
+  <details class={classNames(styles, 'growth-assumptions')}>
+    <summary class={styles.scope}>Read the model assumptions</summary>
+    {#if algorithmId === 'counting'}
+      <p class={classNames(styles, 'growth-note')}>
+        {vm.model.note} Here k is the selected range width ({vm.rangeWidth}).
+      </p>
+    {:else if algorithmId === 'shell'}
+      <p class={classNames(styles, 'growth-note')}>
+        {vm.model.note} The selected sequence has {vm.countShellGaps(vm.inputSize, gapSequence)} gaps at n = {vm.inputSize}.
+      </p>
+    {:else}
+      <p class={classNames(styles, 'growth-note')}>{vm.model.note}</p>
+    {/if}
+  </details>
   <div class={classNames(styles, 'growth-action')}>
     <NavigationLink href="#/algorithms/{algorithmId}/complexity" label="Read the reasoning in Complexity" />
   </div>

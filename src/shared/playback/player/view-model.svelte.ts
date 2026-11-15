@@ -1,4 +1,5 @@
 import { onMount } from 'svelte';
+import { explainFilmMove } from './move-explanation.ts';
 import { sceneAt } from '../model.ts';
 import { playPalette } from '../renderers/concept.js';
 import { themedColor } from '../../styles/model.ts';
@@ -60,6 +61,7 @@ export function createViewModel(props = () => ({})) {
   let narrator = $state(null);
   let current = $derived(sceneAt(selectedFilm, seconds));
   let scene = $derived(sceneDescription(current.scene, current.index, selectedFilm.frames.length));
+  let moveExplanation = $derived(explainFilmMove(selectedFilm, current.index));
   let status = $derived(narrationStatus({ audioSupported, voiceAvailable, voiceStatus, voiceOn, reverse, playing }));
   let stageAspect = $derived(
     `${compact ? 560 : 1000} / ${stageBounds(selectedFilm.id, current.scene, compact).height}`,
@@ -152,13 +154,6 @@ export function createViewModel(props = () => ({})) {
   function jumpScene(index) {
     playing = false;
     jump(sceneStart(index));
-    // A transcript jump should reveal its scene, not leave the diagram above
-    // the lesson's viewport. Ordinary playback controls never move the page.
-    if (lessonPlayer)
-      requestAnimationFrame(() => {
-        const scroller = player?.closest('.study-visual-scroll');
-        if (scroller) scroller.scrollTop = 0;
-      });
   }
 
   $effect(() => {
@@ -353,6 +348,9 @@ export function createViewModel(props = () => ({})) {
     },
     get current() {
       return current;
+    },
+    get moveExplanation() {
+      return moveExplanation;
     },
     get scene() {
       return scene;
