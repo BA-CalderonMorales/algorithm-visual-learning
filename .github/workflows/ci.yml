@@ -1,0 +1,144 @@
+name: CI
+
+# Pull-request gates only. This workflow never deploys and is not a required
+# check, so it cannot block merging or pushing site changes. Deploys stay in pages.yml.
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'AGENTS.md'
+      - 'screenshots/**'
+      - '.github/skills/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:architecture && npm run format:check
+      - run: npm run test:film-cache && npm run test:implementation-models
+      - run: npm run test:structure-stories && npm run test:move-explanations
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  security:
+    name: Security (${{ matrix.scan }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scan: [secrets, dependencies, supply-chain]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ matrix.scan == 'secrets' && 0 || 1 }}
+      - name: Gitleaks
+        if: matrix.scan == 'secrets'
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        if: matrix.scan != 'secrets'
+        with:
+          node-version: 24
+          cache: npm
+      - name: npm audit (runtime dependencies)
+        if: matrix.scan == 'dependencies'
+        run: npm audit --omit=dev --audit-level=high
+      - name: Socket (supply-chain behavior scan)
+        if: matrix.scan == 'supply-chain'
+        env:
+          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
+        run: |
+          if [ -z "$SOCKET_SECURITY_API_KEY" ]; then
+            echo "SOCKET_SECURITY_API_KEY not set; skipping. The Socket GitHub App still comments on PRs."
+            exit 0
+          fi
+          npx --yes @socketsecurity/cli@latest ci
+
+  browser-gate:
+    name: Browser (${{ matrix.suite }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: navigation
+            run: npm run test:navigation && npm run test:domain-landings && npm run test:dropdowns
+          - suite: study
+            run: npm run test:study && npm run test:lesson-controls
+          - suite: links-and-appearance
+            run: npm run test:home-links && npm run test:core-navigation-links && npm run test:architecture-ui && npm run test:appearance && npm run test:light-themes
+          - suite: problems-and-code
+            run: npm run test:problems && npm run test:expanded && npm run test:code-workbench
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start the app
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 --port 5175 > /tmp/vite.log 2>&1 &
+          for i in $(seq 1 60); do curl --fail --silent http://127.0.0.1:5175/ > /dev/null && break; sleep 1; done
+          curl --fail --silent http://127.0.0.1:5175/ > /dev/null
+      - run: ${{ matrix.run }}
+      - if: failure()
+        run: tail -n 80 /tmp/vite.log
+
+  console-gate:
+    name: Zero console errors
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:console
+
+  implementations-and-walkthroughs:
+    name: Implementations and walkthroughs
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:features && npm run test:walkthroughs && npm run test:implementations
