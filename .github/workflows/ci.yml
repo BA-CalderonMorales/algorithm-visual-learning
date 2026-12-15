@@ -49,7 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: ${{ matrix.scan == 'secrets' && 0 || 1 }}
+          fetch-depth: 0
       - name: Gitleaks
         if: matrix.scan == 'secrets'
         uses: gitleaks/gitleaks-action@v2
