@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scan: [secrets, dependencies, supply-chain]
+        scan: [secrets, dependencies]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,23 +56,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
-        if: matrix.scan != 'secrets'
+        if: matrix.scan == 'dependencies'
         with:
           node-version: 24
           cache: npm
       - name: npm audit (runtime dependencies)
         if: matrix.scan == 'dependencies'
         run: npm audit --omit=dev --audit-level=high
-      - name: Socket (supply-chain behavior scan)
-        if: matrix.scan == 'supply-chain'
-        env:
-          SOCKET_SECURITY_API_KEY: ${{ secrets.SOCKET_SECURITY_API_KEY }}
-        run: |
-          if [ -z "$SOCKET_SECURITY_API_KEY" ]; then
-            echo "SOCKET_SECURITY_API_KEY not set; skipping. The Socket GitHub App still comments on PRs."
-            exit 0
-          fi
-          npx --yes @socketsecurity/cli@latest ci
 
   browser-gate:
     name: Browser (${{ matrix.suite }})
