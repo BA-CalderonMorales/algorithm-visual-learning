@@ -178,9 +178,35 @@ export function createViewModel(props = () => ({})) {
     };
   });
 
+  // Run the frame loop only while playing so paused players use zero idle CPU.
+  $effect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let animation = 0;
+    const tick = (now) => {
+      const delta = Math.min(Math.max(0, (now - last) / 1000), 0.1);
+      last = now;
+      if (voiceActive && narrator) {
+        beginNarration();
+        if (narrator.started) {
+          const position = sceneAt(selectedFilm, seconds);
+          // Use the recording's clock, not frame rate, while it is speaking.
+          // The small tail after its end gives the completed motion breathing room.
+          const advance = Math.max(narrator.finished ? delta * speed : 0, narrator.elapsed - position.local);
+          seconds = narratedTime(position, advance, narrator.finished);
+        }
+      } else {
+        seconds = Math.max(0, Math.min(selectedFilm.duration, seconds + delta * speed * (reverse ? -1 : 1)));
+      }
+      if ((seconds === 0 && reverse) || (seconds === selectedFilm.duration && !reverse)) playing = false;
+      paint();
+      if (playing) animation = requestAnimationFrame(tick);
+    };
+    animation = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animation);
+  });
+
   onMount(() => {
-    let last = 0,
-      animation;
     audioSupported = typeof window.Audio === 'function';
     if (audioSupported)
       narrator = createRecordedNarration(window.Audio, (status) => {
@@ -216,30 +242,7 @@ export function createViewModel(props = () => ({})) {
       }
     };
     document.addEventListener('visibilitychange', hidden);
-    const tick = (now) => {
-      const delta = last ? Math.min((now - last) / 1000, 0.1) : 0;
-      last = now;
-      if (playing) {
-        if (voiceActive && narrator) {
-          beginNarration();
-          if (narrator.started) {
-            const position = sceneAt(selectedFilm, seconds);
-            // Use the recording's clock, not frame rate, while it is speaking.
-            // The small tail after its end gives the completed motion breathing room.
-            const advance = Math.max(narrator.finished ? delta * speed : 0, narrator.elapsed - position.local);
-            seconds = narratedTime(position, advance, narrator.finished);
-          }
-        } else {
-          seconds = Math.max(0, Math.min(selectedFilm.duration, seconds + delta * speed * (reverse ? -1 : 1)));
-        }
-        if ((seconds === 0 && reverse) || (seconds === selectedFilm.duration && !reverse)) playing = false;
-        paint();
-      }
-      animation = requestAnimationFrame(tick);
-    };
-    animation = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(animation);
       resize.disconnect();
       document.removeEventListener('visibilitychange', hidden);
       preference.removeEventListener('change', updatePreference);

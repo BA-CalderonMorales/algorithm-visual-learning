@@ -118,7 +118,9 @@ export function breadcrumbsFor(page: PageLocation): Breadcrumb[] {
         home,
         {
           label: group.label,
-          shortLabel: { algorithms: 'Sorting', discrete: 'Math', complexity: 'Complexity' }[group.id],
+          shortLabel: { algorithms: 'Sorting', discrete: 'Math', complexity: 'Complexity', structures: 'Structures' }[
+            group.id
+          ],
           href: group.overview.href,
         },
         { label: topic.label },

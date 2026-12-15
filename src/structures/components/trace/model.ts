@@ -1,4 +1,7 @@
 import { largerAvlStories } from './avl-model.ts';
+import { hashingStories } from './hashing-model.ts';
+import { heapStories } from './heap-model.ts';
+import { leftistStories } from './leftist-model.ts';
 const node = (id, label, x, y, note = '') => ({ id, label, x, y, note });
 const scene = (title, why, prompt, nodes, edges = []) => ({
   title,
@@ -47,6 +50,9 @@ const avlCase = (id, title, initial, edges, description, intermediate, intermedi
   ],
 });
 export const traceStories = {
+  ...hashingStories,
+  ...heapStories,
+  ...leftistStories,
   'linked-list': [
     {
       id: 'insert',

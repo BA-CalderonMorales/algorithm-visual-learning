@@ -1,6 +1,9 @@
 import { linearLessons } from './linear-lessons.ts';
 import { treeLessons } from './tree-lessons.ts';
 import { btreeLessons } from './btree-lessons.ts';
+import { hashingLessons } from './hashing-lessons.ts';
+import { heapLessons } from './heap-lessons.ts';
+import { leftistLessons } from './leftist-lessons.ts';
 const build = (id, title, question, idea, anchor, flow, facts, caution, example, checks) => ({
   id,
   domain: 'structures',
@@ -28,6 +31,9 @@ export const lessons = {
   ...linearLessons,
   ...treeLessons,
   ...btreeLessons,
+  ...hashingLessons,
+  ...heapLessons,
+  ...leftistLessons,
   'list-adt': build(
     'list-adt',
     'The List ADT',

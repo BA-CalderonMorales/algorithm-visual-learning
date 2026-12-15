@@ -63,4 +63,31 @@ for (const story of traceStories['b-tree']) {
     }
   }
 }
-console.log('Structure stories: reachability, stable identities, BST ordering, AVL balance, circular FIFO order, and B-tree key bounds passed.');
+for (const story of traceStories['binary-heap']) {
+  const final = story.scenes.at(-1);
+  for (const e of final.edges) {
+    assert.ok(Number(e.a.label) <= Number(e.b.label), `binary-heap ${story.id}: min-heap order ${e.a.label} <= ${e.b.label}`);
+  }
+}
+const heapsortFinal = traceStories.heapsort.find((s) => s.id === 'heapsort-trace').scenes.at(-1).nodes.map((n) => Number(n.label));
+assert.deepEqual(heapsortFinal, [...heapsortFinal].sort((a, b) => a - b), 'heapsort produces ascending order');
+for (const story of traceStories['leftist-heap']) {
+  const final = story.scenes.at(-1);
+  for (const e of final.edges) {
+    assert.ok(Number(e.a.label) <= Number(e.b.label), `leftist-heap ${story.id}: min-heap order`);
+  }
+  const childIds = new Set(final.edges.map((e) => e.b.id));
+  const root = final.nodes.find((n) => !childIds.has(n.id));
+  const nplOf = (node) => {
+    if (!node) return -1;
+    const kids = final.edges.filter((e) => e.a.id === node.id).map((e) => e.b);
+    const left = kids.find((k) => k.x < node.x);
+    const right = kids.find((k) => k.x > node.x);
+    const ln = nplOf(left);
+    const rn = nplOf(right);
+    assert.ok(ln >= rn, `leftist-heap ${story.id} node ${node.label}: npl(L)=${ln} >= npl(R)=${rn}`);
+    return 1 + Math.min(ln, rn);
+  };
+  nplOf(root);
+}
+console.log('Structure stories: reachability, stable identities, BST ordering, AVL balance, circular FIFO order, B-tree key bounds, min-heap order, heapsort output, and leftist npl invariants passed.');

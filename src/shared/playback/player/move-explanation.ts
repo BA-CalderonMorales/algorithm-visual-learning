@@ -15,6 +15,10 @@ const structureRules = {
   trees: 'Every key in a left subtree is below its ancestor; every key in a right subtree is above it.',
   avl: 'Rotations preserve the inorder key sequence; completed AVL updates must restore every balance factor to −1, 0, or 1.',
   'b-tree': 'Keys stay sorted within each node and inside parent-defined ranges; all leaves keep equal depth.',
+  hashing: 'Every live key stays reachable along its probe sequence from h(k); deletions leave AVAILABLE tombstones.',
+  'binary-heap': 'The array forms a complete binary tree and every parent key is less than or equal to its children.',
+  heapsort: 'The active prefix stays a valid max-heap while the locked suffix grows in final ascending order.',
+  'leftist-heap': 'Every node obeys min-heap order and npl(left) ≥ npl(right), keeping the right path O(log n).',
 };
 
 // Presentation-only: source scenes, exported films, and recorded timing stay unchanged.

@@ -10,9 +10,9 @@ import { playFilms, conceptVariants, conceptLegends } from './film-catalog.ts';
 import { voiceForFilm } from '../algorithms/play/voice.ts';
 
 import { studyLessons, studyDomains, lessonTabs, lessonHref } from './study-catalog.ts';
-import { parseProblemRoute, problems } from '../problems/model.ts';
+import { problems } from '../problems/model.ts';
 import { findCatalogLesson, patterns } from '../problems/catalog/model.ts';
-import { routeEnabled } from './features.ts';
+import { parseAppRoute, hrefForPage } from './routing.ts';
 
 export function createViewModel() {
   const catalog = createCatalogViewModel();
@@ -51,29 +51,23 @@ export function createViewModel() {
   );
   const searchResults = $derived(searchTopics(globalSearchQuery, searchIndex));
 
-  const returnToTop = () => requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, 0)));
+  let scrollFrameA = 0;
+  let scrollFrameB = 0;
+  const cancelReturnToTop = () => {
+    cancelAnimationFrame(scrollFrameA);
+    cancelAnimationFrame(scrollFrameB);
+  };
+  const returnToTop = () => {
+    cancelReturnToTop();
+    scrollFrameA = requestAnimationFrame(() => {
+      scrollFrameB = requestAnimationFrame(() => window.scrollTo(0, 0));
+    });
+  };
 
   function walkthroughUrl(algorithm) {
     const publicBase = new URL(import.meta.env.BASE_URL, window.location.href);
     return new URL(`walkthroughs/${algorithm.walkthrough}`, publicBase).href;
   }
-
-  const routeTopics = {
-    '#/home': ['overview', 'home'],
-    '#/home/resources': ['overview', 'home'],
-    '#/home/author': ['overview', 'home'],
-    '#/algorithms/sorting': ['algorithms', 'catalog'],
-    '#/discrete': ['discrete', 'index'],
-    '#/complexity': ['complexity', 'index'],
-    '#/structures': ['structures', 'index'],
-    '#/problems': ['problems', 'index'],
-    '#/discrete/induction': ['discrete', 'induction'],
-    '#/discrete/telescoping': ['discrete', 'telescoping'],
-    '#/discrete/master-theorem': ['discrete', 'master'],
-    '#/complexity/time': ['complexity', 'time'],
-    '#/complexity/asymptotic': ['complexity', 'asymptotic'],
-    '#/complexity/space': ['complexity', 'space'],
-  };
 
   const openPage = (nextDomain, nextTopic) => {
     domain = nextDomain;
@@ -84,7 +78,7 @@ export function createViewModel() {
     catalog.query = '';
     navOpen = false;
     returnToTop();
-    const route = Object.entries(routeTopics).find(([, page]) => page[0] === nextDomain && page[1] === nextTopic)?.[0];
+    const route = hrefForPage(nextDomain, nextTopic);
     if (route && window.location.hash !== route) window.location.hash = route;
   };
 
@@ -115,99 +109,32 @@ export function createViewModel() {
     window.addEventListener('keydown', handleGlobalKeydown);
     document.addEventListener('fullscreenchange', syncFullscreen);
     const applyRoute = () => {
-      if (!routeEnabled(window.location.hash)) {
-        history.replaceState(null, '', '#/home');
+      const parsed = parseAppRoute(window.location.hash);
+      if (parsed.redirectTo) {
+        history.replaceState(null, '', parsed.redirectTo);
       }
-      const problemRoute = parseProblemRoute(window.location.hash);
-      if (problemRoute) {
-        const samePage = domain === 'problems' && topic === problemRoute.topic;
-        domain = 'problems';
-        topic = problemRoute.topic;
-        problemPattern = problemRoute.pattern ?? (problemRoute.topic === 'index' ? '' : 'two-pointers');
-        studyView = problemRoute.view;
-        problemApproach = problemRoute.approach ?? 'brute';
-        problemLanguage = problemRoute.language ?? 'python-simple';
-        directoryView = problemRoute.directoryView;
-        selectedAlgorithmId = '';
-        navOpen = false;
-        if (!samePage) returnToTop();
-        return;
-      }
-      const directoryRoute = window.location.hash.match(
-        /^#\/(algorithms\/sorting|discrete|complexity|structures)(?:\/(connections))?$/,
-      );
-      if (directoryRoute) {
-        const nextDomain = directoryRoute[1] === 'algorithms/sorting' ? 'algorithms' : directoryRoute[1];
-        const nextTopic = nextDomain === 'algorithms' ? 'catalog' : 'index';
-        const samePage = domain === nextDomain && topic === nextTopic;
-        domain = nextDomain;
-        topic = nextTopic;
-        directoryView = directoryRoute[2] || 'explore';
-        selectedAlgorithmId = '';
-        navOpen = false;
-        if (!samePage) returnToTop();
-        return;
-      }
-      const algorithmRoute = window.location.hash.match(
-        /^#\/algorithms\/([^/]+)\/(understand|play|walkthrough|practice|complexity|growth|python(?:\/(?:simple|typed))?|javascript|typescript)$/,
-      );
-      if (algorithmRoute) {
-        const algorithm = algorithms.find((entry) => entry.id === decodeURIComponent(algorithmRoute[1]));
-        if (algorithm) {
-          const switchingViewForSameAlgorithm =
-            domain === 'algorithms' && topic === 'algorithm' && selectedAlgorithmId === algorithm.id;
-          domain = 'algorithms';
-          topic = 'algorithm';
-          selectedAlgorithmId = algorithm.id;
-          const view = algorithmRoute[2];
-          algorithmView = ['understand', 'play', 'walkthrough', 'practice', 'complexity', 'growth'].includes(view)
-            ? view
-            : 'implementation';
-          implementationLanguage =
-            view === 'javascript' || view === 'typescript'
-              ? view
-              : view === 'python/typed'
-                ? 'python-typed'
-                : 'python-simple';
-          navOpen = false;
-          if (!switchingViewForSameAlgorithm) returnToTop();
-          return;
-        }
-      }
-      const studyRoute = window.location.hash.match(
-        /^#\/(discrete|complexity|structures)\/([^/]+)(?:\/(understand|visualize|examples|practice))?$/,
-      );
-      if (studyRoute) {
-        const lesson = Object.values(studyLessons).find(
-          (entry) => entry.domain === studyRoute[1] && entry.slug === studyRoute[2],
-        );
-        if (lesson) {
-          const sameLesson = domain === lesson.domain && topic === lesson.id;
-          domain = lesson.domain;
-          topic = lesson.id;
-          studyView = studyRoute[3] || 'understand';
-          selectedAlgorithmId = '';
-          navOpen = false;
-          if (!sameLesson) returnToTop();
-          return;
-        }
-      }
-      const [nextDomain, nextTopic] = routeTopics[window.location.hash] ?? routeTopics['#/home'];
-      const samePage = domain === nextDomain && topic === nextTopic;
-      homeView =
-        window.location.hash === '#/home/resources'
-          ? 'resources'
-          : window.location.hash === '#/home/author'
-            ? 'author'
-            : 'explore';
-      domain = nextDomain;
-      topic = nextTopic;
-      selectedAlgorithmId = '';
+      const samePage =
+        parsed.domain === 'algorithms' && parsed.topic === 'algorithm'
+          ? domain === 'algorithms' && topic === 'algorithm' && selectedAlgorithmId === parsed.selectedAlgorithmId
+          : domain === parsed.domain && topic === parsed.topic;
+      domain = parsed.domain;
+      topic = parsed.topic;
+      if (parsed.homeView !== undefined) homeView = parsed.homeView;
+      if (parsed.directoryView !== undefined) directoryView = parsed.directoryView;
+      if (parsed.studyView !== undefined) studyView = parsed.studyView;
+      if (parsed.selectedAlgorithmId !== undefined) selectedAlgorithmId = parsed.selectedAlgorithmId;
+      if (parsed.algorithmView !== undefined) algorithmView = parsed.algorithmView;
+      if (parsed.implementationLanguage !== undefined) implementationLanguage = parsed.implementationLanguage;
+      if (parsed.problemPattern !== undefined) problemPattern = parsed.problemPattern;
+      if (parsed.problemApproach !== undefined) problemApproach = parsed.problemApproach;
+      if (parsed.problemLanguage !== undefined) problemLanguage = parsed.problemLanguage;
+      if (parsed.domain !== 'overview') navOpen = false;
       if (!samePage) returnToTop();
     };
     applyRoute();
     window.addEventListener('hashchange', applyRoute);
     return () => {
+      cancelReturnToTop();
       window.removeEventListener('hashchange', applyRoute);
       window.removeEventListener('keydown', handleGlobalKeydown);
       document.removeEventListener('fullscreenchange', syncFullscreen);
@@ -293,7 +220,11 @@ export function createViewModel() {
         ? 'Discrete math · build the reasoning'
         : domain === 'complexity'
           ? 'Complexity · analyze the resources'
-          : 'A growing companion for data structures & algorithms',
+          : domain === 'structures'
+            ? 'Data structures · follow the layout'
+            : domain === 'problems'
+              ? 'Problems · recognize the pattern'
+              : 'A growing companion for data structures & algorithms',
   );
   return {
     get problemPattern() {

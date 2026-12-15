@@ -67,14 +67,8 @@ export function createViewModel(props) {
     const alternatives = trace.code
       .map((_, i) => i)
       .filter((i) => i !== correct && trace.code[i].trim() && !trace.code[i].trim().startsWith('#'));
-    return [
-      correct,
-      ...alternatives.slice(
-        (index * 2) % Math.max(1, alternatives.length),
-        ((index * 2) % Math.max(1, alternatives.length)) + 2,
-      ),
-      ...alternatives,
-    ]
+    const start = (index * 2) % Math.max(1, alternatives.length);
+    return [...new Set([correct, ...alternatives.slice(start, start + 2), ...alternatives])]
       .slice(0, 3)
       .map((i) => `Line ${i + 1}: ${trace.code[i].trim()}`);
   });
@@ -157,7 +151,8 @@ export function createViewModel(props) {
   );
   function run() {
     try {
-      const input = props().definition.size ? Number(raw) : parseValues(raw);
+      const trimmed = String(raw).trim();
+      const input = props().definition.size ? (/^\d+$/.test(trimmed) ? Number(trimmed) : NaN) : parseValues(raw);
       if (props().definition.size && (!Number.isInteger(input) || input < 1 || input > 8))
         throw new Error('Choose an integer size from 1 to 8.');
       trace = props().definition.build(input, selectedVariant);

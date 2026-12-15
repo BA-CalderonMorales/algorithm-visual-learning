@@ -42,7 +42,8 @@ export const entries = [
     title: 'Data structures',
     question: 'What does the representation make easy?',
     href: '#/structures',
-    description: 'Explore linked lists, stacks, queues, search trees, AVL rotations, and B-tree repairs.',
+    description:
+      'Explore linked lists, stacks, queues, search trees, AVL rotations, B-trees, hash tables, binary heaps, heapsort, and leftist heaps.',
     links: [
       { title: 'AVL rotations', href: '#/structures/avl' },
       { title: 'Insert a node', href: '#/structures/list-insertion/visualize' },

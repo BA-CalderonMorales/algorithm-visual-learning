@@ -11,10 +11,24 @@ export function createViewModel(props) {
   const stories = $derived([...(traceStories[props().topic] ?? []), ...(custom ? [custom] : [])]);
   let storyIndex = $state(0);
   let index = $state(0);
-  const story = $derived(stories[storyIndex]);
-  const current = $derived(presentStructureScene(props().topic, story.scenes[index]));
+  const story = $derived(stories[storyIndex] ?? stories[0]);
+  const current = $derived(
+    presentStructureScene(props().topic, story.scenes[Math.min(index, story.scenes.length - 1)]),
+  );
   const bounds = $derived(storyBounds(story));
   const positions = new Map();
+  let previousTopic = props().topic;
+  $effect(() => {
+    const nextTopic = props().topic;
+    if (nextTopic !== previousTopic) {
+      previousTopic = nextTopic;
+      custom = null;
+      storyIndex = 0;
+      index = 0;
+      error = '';
+      positions.clear();
+    }
+  });
   $effect(() => {
     const visible = [...current.nodes, ...(current.groups ?? [])];
     const ids = new Set(visible.map((node) => node.id));
@@ -77,7 +91,8 @@ export function createViewModel(props) {
       const halfWidth = group ? group.width / 2 : Math.max(32, edge.b.label.length * 6);
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      const trim = Math.min((halfWidth + 2) / Math.abs(dx), 26 / Math.abs(dy), 0.5);
+      if (dx === 0 && dy === 0) return { x: b.x, y: b.y };
+      const trim = Math.min(dx ? (halfWidth + 2) / Math.abs(dx) : Infinity, dy ? 26 / Math.abs(dy) : Infinity, 0.5);
       return { x: b.x - dx * trim, y: b.y - dy * trim };
     },
     position(node) {

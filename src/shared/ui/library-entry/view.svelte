@@ -88,7 +88,22 @@
               height="23"
             />{/each}{/each}<path class={classNames(styles, 'sketch-path')} d="M70 17h58v54H70V44h29" /></svg
       >
-    {:else if ['heap', 'trie', 'graphs', 'depth-first-search', 'breadth-first-search', 'backtracking', 'dynamic-programming', 'lower-bound'].includes(entry.id)}
+    {:else if entry.id === 'hashing'}
+      <svg class={styles.scope} viewBox="0 0 220 90"
+        >{#each ['0', '1', '2', '3'] as idx, i}<rect
+            class={styles.scope}
+            x={16 + i * 50}
+            y="24"
+            width="38"
+            height="36"
+          /><text class={styles.scope} x={35 + i * 50} y="47">{['49', '58', '·', '18'][i]}</text><text
+            class={styles.scope}
+            x={35 + i * 50}
+            y="78"
+            font-size="11">{idx}</text
+          >{/each}<path class={classNames(styles, 'sketch-path')} d="M35 12h50m-7-5 7 5-7 5" /></svg
+      >
+    {:else if ['heap', 'binary-heap', 'heapsort', 'leftist-heap', 'trie', 'graphs', 'depth-first-search', 'breadth-first-search', 'backtracking', 'dynamic-programming', 'lower-bound'].includes(entry.id)}
       <svg class={styles.scope} viewBox="0 0 220 90"
         ><path
           class={classNames(styles, 'sketch-path')}
@@ -99,7 +114,11 @@
             cy={point[1]}
             r="16"
           /><text class={styles.scope} x={point[0]} y={point[1] + 5}
-            >{entry.id === 'heap' ? [1, 3, 4][i] : ['A', 'B', 'C'][i]}</text
+            >{entry.id === 'heapsort'
+              ? [97, 53, 59][i]
+              : ['heap', 'binary-heap', 'leftist-heap'].includes(entry.id)
+                ? [1, 3, 4][i]
+                : ['A', 'B', 'C'][i]}</text
           >{/each}</svg
       >
     {:else if entry.id === 'discrete' || entry.id === 'induction'}
