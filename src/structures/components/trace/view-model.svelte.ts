@@ -8,6 +8,8 @@ export function createViewModel(props) {
   let input = $state('50, 30, 70, 20, 40, 60, 80, 10, 5, 35, 37');
   let key = $state('37');
   let error = $state('');
+  let scroller = $state<HTMLDivElement | null>(null);
+  let canPan = $state(false);
   const stories = $derived([...(traceStories[props().topic] ?? []), ...(custom ? [custom] : [])]);
   let storyIndex = $state(0);
   let index = $state(0);
@@ -18,6 +20,29 @@ export function createViewModel(props) {
   const bounds = $derived(storyBounds(story));
   const positions = new Map();
   let previousTopic = props().topic;
+  $effect(() => {
+    const el = scroller;
+    const isGenerated = Boolean(story.generated);
+    bounds.width;
+    if (!el) return;
+    const syncPan = (center: boolean) => {
+      const overflow = el.scrollWidth - el.clientWidth;
+      canPan = overflow > 6;
+      if (center && isGenerated && overflow > 6) {
+        el.scrollLeft = Math.round(overflow / 2);
+      }
+    };
+    const frame = requestAnimationFrame(() => syncPan(true));
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => syncPan(false));
+      observer.observe(el);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  });
   $effect(() => {
     const nextTopic = props().topic;
     if (nextTopic !== previousTopic) {
@@ -68,6 +93,15 @@ export function createViewModel(props) {
     }
   }
   return {
+    get scroller() {
+      return scroller;
+    },
+    set scroller(value) {
+      scroller = value;
+    },
+    get canPan() {
+      return canPan;
+    },
     get input() {
       return input;
     },

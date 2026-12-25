@@ -126,6 +126,10 @@
   .library-copy :global(h2).scope {
     font-size: 22px;
   }
+  .link-controls .library-copy :global(h2) :global(a).scope {
+    min-height: 44px;
+    align-items: center;
+  }
   .link-controls .library-links.scope {
     display: grid;
     grid-template-columns: 1fr;

@@ -121,6 +121,11 @@
   border-top: 1px solid var(--theme-border, #343d48);
   font-size: 12px;
 }
+.next-step.scope {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 20px;
+}
 .lesson-links :global(p).scope {
   margin: 0;
   flex-basis: 100%;

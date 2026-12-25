@@ -1,0 +1,87 @@
+.scope {
+}
+.lesson-stepper.scope {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme-surface-4, #505562) transparent;
+  border-bottom: 1px solid var(--theme-border, #3a3d47);
+  background: var(--theme-surface-2, #202229);
+}
+.step-link.scope {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-right: 1px solid var(--theme-border, #343742);
+  border-radius: 0;
+  color: var(--theme-ink-muted, #9ea4b3);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+.step-link:hover.scope {
+  background: var(--theme-surface-3, #2b2f3a);
+  color: var(--theme-ink, #f1f4fa);
+}
+.step-link:focus-visible.scope {
+  outline: 2px solid var(--theme-ink-blue, #79b7ff);
+  outline-offset: -3px;
+}
+.step-link.active.scope {
+  background: var(--theme-surface-1, #1b1d23);
+  color: var(--theme-ink, #eef2f9);
+  font-weight: 600;
+}
+.step-link.active.scope::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--theme-ink-blue, #68aafc);
+  content: '';
+}
+.step-index.scope {
+  color: var(--theme-ink-muted, #878e9e);
+  font:
+    600 11px/1 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.step-link.active .step-index.scope {
+  color: var(--theme-ink-blue, #68aafc);
+}
+@media (min-width: 820px) {
+  .lesson-stepper.scope {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+@media (max-width: 700px) {
+  .step-link.scope {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-link.scope {
+    transition: none;
+  }
+}

@@ -2,20 +2,15 @@
   import IntroHeading from '../shared/ui/intro-heading/view.svelte';
   import styles from './view.module.css';
   import { classNames } from '../shared/ui/class-names.ts';
-  import AlgorithmLesson from './../algorithms/components/lesson/view.svelte';
-  import Catalog from './../algorithms/view.svelte';
   import Search from './components/search/view.svelte';
   import Footer from './components/footer/view.svelte';
   import Header from './components/header/view.svelte';
   import Navigation from './components/navigation/view.svelte';
   import ReadingNavigation from './components/reading-navigation/view.svelte';
-  import StudyLesson from '../shared/ui/study-lesson/view.svelte';
-  import { codeLabs } from './code-labs.ts';
+  import AmbientScene from './components/ambient-scene/view.svelte';
   import StudyLibrary from '../explore/view.svelte';
+  import Catalog from '../algorithms/view.svelte';
   import TopicDirectory from '../shared/ui/topic-directory/view.svelte';
-  import Problems from '../problems/view.svelte';
-  import ProblemLesson from '../problems/two-pointers/view.svelte';
-  import CatalogProblemLesson from '../problems/components/lesson/view.svelte';
 
   import { createViewModel } from './view-model.svelte.ts';
   const vm = createViewModel();
@@ -29,6 +24,8 @@
     content="A visual, step-by-step study guide for algorithms, discrete mathematics, and time and space complexity."
   />
 </svelte:head>
+
+<AmbientScene domain={vm.domain} topic={vm.topic} />
 
 <div class={classNames(styles, 'app-frame')}>
   {#if vm.navOpen}<button
@@ -51,22 +48,22 @@
       {:else if vm.domain === 'algorithms' && vm.topic === 'catalog'}
         <Catalog {vm} />
       {:else if vm.domain === 'algorithms' && vm.topic === 'algorithm' && vm.selectedAlgorithm}
-        <AlgorithmLesson {vm} />
+        {#if vm.routes.AlgorithmLesson && vm.routes.playFilms}<vm.routes.AlgorithmLesson {vm} />{/if}
       {:else if vm.domain === 'problems'}
         {#if vm.topic === 'index' || vm.topic === vm.problemPattern}
-          <Problems
-            view={vm.directoryView}
-            patternId={vm.topic === 'index' ? '' : vm.problemPattern}
-            bind:heroVisible={vm.heroVisible}
-          />
-        {:else if vm.topic.includes(':')}
-          {#key vm.topic}<CatalogProblemLesson
-              topic={vm.topic}
-              view={vm.studyView}
+          {#if vm.routes.Problems}<vm.routes.Problems
+              view={vm.directoryView}
+              patternId={vm.topic === 'index' ? '' : vm.problemPattern}
               bind:heroVisible={vm.heroVisible}
-            />{/key}
-        {:else}
-          {#key vm.topic}<ProblemLesson
+            />{/if}
+        {:else if vm.topic.includes(':')}
+          {#if vm.routes.CatalogProblemLesson}{#key vm.topic}<vm.routes.CatalogProblemLesson
+                topic={vm.topic}
+                view={vm.studyView}
+                bind:heroVisible={vm.heroVisible}
+              />{/key}{/if}
+        {:else if vm.routes.ProblemLesson}
+          {#key vm.topic}<vm.routes.ProblemLesson
               id={vm.topic}
               view={vm.studyView}
               approach={vm.problemApproach}
@@ -90,14 +87,14 @@
             <p class={classNames(styles, 'intro')}>{vm.selectedStudyLesson.intro}</p>
           </section>
         </IntroHeading>
-        {#key vm.selectedStudyLesson.id}<StudyLesson
-            lesson={vm.selectedStudyLesson}
-            lab={codeLabs[vm.selectedStudyLesson.id]}
-            view={vm.studyView}
-            film={vm.playFilms[vm.selectedStudyLesson.id]}
-            variants={vm.conceptVariants[vm.selectedStudyLesson.id]}
-            legend={vm.conceptLegends[vm.selectedStudyLesson.id]}
-          />{/key}
+        {#if vm.routes.StudyLesson && vm.routes.codeLabs && vm.routes.playFilms}{#key vm.selectedStudyLesson.id}<vm.routes.StudyLesson
+              lesson={vm.selectedStudyLesson}
+              lab={vm.routes.codeLabs[vm.selectedStudyLesson.id]}
+              view={vm.studyView}
+              film={vm.routes.playFilms[vm.selectedStudyLesson.id]}
+              variants={vm.conceptVariants[vm.selectedStudyLesson.id]}
+              legend={vm.conceptLegends[vm.selectedStudyLesson.id]}
+            />{/key}{/if}
       {/if}
       <ReadingNavigation {vm} />
     </main>

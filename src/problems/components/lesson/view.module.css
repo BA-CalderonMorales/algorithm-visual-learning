@@ -23,36 +23,88 @@
   overflow-wrap: anywhere;
 }
 .panel h2.scope {
-  font-size: 21px;
-  margin: 20px 0 12px;
+  font-size: clamp(19px, 2vw, 23px);
+  margin: 22px 0 10px;
+}
+.panel h2:first-child.scope {
+  margin-top: 0;
 }
 .invariant.scope {
-  border-left: 3px solid var(--green);
+  margin: 0;
+  border-left: 2px solid var(--green);
   padding: 12px 18px;
   background: var(--theme-surface-2, #282b33);
+  font-size: 14px;
+}
+.example-lead.scope {
+  margin: 0 0 12px;
+  color: var(--theme-ink, #dce2ec);
+  font-size: 14px;
 }
 .steps.scope {
-  padding-left: 24px;
+  display: grid;
+  gap: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
 }
 .steps li.scope {
-  padding: 12px 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
+.steps li:last-child.scope {
+  border-bottom: 0;
+}
+.step-number.scope {
+  color: var(--theme-ink-purple, #bda4f5);
+  font:
+    600 12px/1.6 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
 .steps p.scope {
-  margin: 8px 0;
+  margin: 6px 0 0;
   color: var(--muted);
+  font-size: 13.5px;
 }
 .costs.scope {
   display: grid;
-  grid-template-columns: 70px 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
 }
-.costs dd.scope {
-  margin: 0;
+.cost-card.scope {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--theme-surface-2, #24262e);
+}
+.cost-card dt.scope {
+  color: var(--theme-ink-muted, #9ea4b3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cost-card dd.scope {
+  margin: 6px 0 0;
+  font-size: 13.5px;
 }
 .caution.scope {
-  padding: 16px;
-  border: 1px solid var(--theme-ink-orange, #ffbd82);
+  margin: 20px 0;
+  padding: 10px 16px;
+  border-left: 2px solid var(--theme-ink-orange, #ffbd82);
+  background: var(--theme-surface-2, #25221e);
+  font-size: 13.5px;
+}
+.next-action.scope {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
 }
 .scene.scope {
   min-height: 180px;
@@ -159,6 +211,9 @@ textarea.scope {
 @media (max-width: 700px) {
   .panel.scope {
     padding: 12px;
+  }
+  .costs.scope {
+    grid-template-columns: 1fr;
   }
   .controls.scope {
     top: var(--visual-controls-top, var(--section-top, 57px));

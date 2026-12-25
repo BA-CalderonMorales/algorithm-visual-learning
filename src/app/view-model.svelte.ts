@@ -5,9 +5,7 @@ import { algorithms } from '../algorithms/model.ts';
 import { algorithmLessons } from '../algorithms/lessons.ts';
 
 import { getGrowthModel } from '../algorithms/components/growth/model.ts';
-
-import { playFilms, conceptVariants, conceptLegends } from './film-catalog.ts';
-import { voiceForFilm } from '../algorithms/play/voice.ts';
+import { createRouteLoader } from './route-loader.svelte.ts';
 
 import { studyLessons, studyDomains, lessonTabs, lessonHref } from './study-catalog.ts';
 import { problems } from '../problems/model.ts';
@@ -39,15 +37,28 @@ export function createViewModel() {
   let problemPattern = $state('');
   let selectedAlgorithm = $derived(algorithms.find((algorithm) => algorithm.id === selectedAlgorithmId));
   let selectedLesson = $derived(algorithmLessons[selectedAlgorithmId]);
+  const routes = createRouteLoader(() => ({ domain, topic, problemPattern }));
 
-  const searchIndex = createSearchIndex(
-    algorithms,
-    algorithmLessons,
-    studyLessons,
-    studyDomains,
-    lessonTabs,
-    lessonHref,
-    playFilms,
+  // Build search index lazily on first search open instead of blocking initial page load.
+  let searchIndexLoaded = $state(false);
+  $effect(() => {
+    if (globalSearchOpen) {
+      searchIndexLoaded = true;
+      routes.ensureFilms();
+    }
+  });
+  const searchIndex = $derived(
+    searchIndexLoaded
+      ? createSearchIndex(
+          algorithms,
+          algorithmLessons,
+          studyLessons,
+          studyDomains,
+          lessonTabs,
+          lessonHref,
+          routes.playFilms,
+        )
+      : [],
   );
   const searchResults = $derived(searchTopics(globalSearchQuery, searchIndex));
 
@@ -243,17 +254,20 @@ export function createViewModel() {
     closeSearchBackdrop,
     selectSearchResult,
     resetSearchSelection,
+    get routes() {
+      return routes;
+    },
     get conceptVariants() {
-      return conceptVariants;
+      return routes.conceptVariants;
     },
     get conceptLegends() {
-      return conceptLegends;
+      return routes.conceptLegends;
     },
     get voiceForFilm() {
-      return voiceForFilm;
+      return routes.voiceForFilm;
     },
     get playFilms() {
-      return playFilms;
+      return routes.playFilms ?? {};
     },
     get studyLessons() {
       return studyLessons;

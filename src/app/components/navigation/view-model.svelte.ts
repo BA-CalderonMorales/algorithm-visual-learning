@@ -1,5 +1,6 @@
 import { onMount, tick, untrack } from 'svelte';
 import { navigationGroups, type NavigationLink } from './model.ts';
+import { studyProgress } from '../../../shared/study/progress.svelte.ts';
 
 interface NavigationContext {
   domain: string;
@@ -97,6 +98,13 @@ export function createNavigationViewModel(context: () => NavigationContext) {
     isCurrentDomain: (id: string) => context().domain === id,
     isExpanded: (id: string) => Boolean(expanded[id]),
     isActive: (link: NavigationLink) => context().domain === link.domain && activeKey === link.key,
+    statusFor: (link: NavigationLink) => studyProgress.statusFor(`${link.domain}/${link.key}`),
+    get confidentCount() {
+      return studyProgress.confidentCount;
+    },
+    get reviewingCount() {
+      return studyProgress.reviewingCount;
+    },
     toggle: (id: string) => {
       expanded = { ...expanded, [id]: !expanded[id] };
     },

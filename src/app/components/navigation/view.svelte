@@ -77,7 +77,14 @@
               class={classNames(styles, 'nav-link topic-link', { active: navigation.isActive(topic) })}
               href={topic.href}
               aria-current={navigation.isActive(topic) ? 'page' : undefined}
-              onclick={navigation.close}>{topic.label}</a
+              onclick={navigation.close}
+              >{topic.label}{#if navigation.statusFor(topic)}<span
+                  class={classNames(styles, 'status-mark', {
+                    confident: navigation.statusFor(topic) === 'confident',
+                    reviewing: navigation.statusFor(topic) === 'reviewing',
+                  })}
+                  aria-hidden="true"
+                ></span>{/if}</a
             >
           {/each}
         </div>
@@ -86,6 +93,12 @@
   </nav>
 
   <footer class={classNames(styles, 'sidebar-footer')}>
+    {#if navigation.confidentCount > 0 || navigation.reviewingCount > 0}
+      <p class={classNames(styles, 'progress-summary')}>
+        <strong class={styles.scope}>{navigation.confidentCount}</strong> confident ·
+        <strong class={styles.scope}>{navigation.reviewingCount}</strong> reviewing
+      </p>
+    {/if}
     <a
       class={classNames(styles, 'nav-link contribute-link')}
       href="https://github.com/BA-CalderonMorales/algorithm-visual-learning/blob/develop/CONTRIBUTING.md"
