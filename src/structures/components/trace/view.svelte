@@ -55,8 +55,10 @@
       <h2>{vm.current.title}</h2>
       <MoveExplanation explanation={vm.explanation} heading={vm.current.title} summary={vm.current.summary} />
     </div>
+    {#if vm.canPan}<p class={styles.panHint}>Scroll horizontally to inspect the full diagram.</p>{/if}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable diagrams need keyboard focus for arrow-key panning.) -->
     <div
+      bind:this={vm.scroller}
       class={styles.diagramScroll}
       tabindex="0"
       role="region"

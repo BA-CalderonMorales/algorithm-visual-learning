@@ -105,7 +105,7 @@ export function createSearchIndex(
       lessonTabs.map((tab) => ({
         title: `${lesson.title} · ${tab.label}`,
         group: studyDomains[lesson.domain].title,
-        description: tab.id === 'visualize' ? (playFilms[lesson.id]?.takeaway ?? lesson.intro) : lesson.intro,
+        description: tab.id === 'visualize' ? (playFilms?.[lesson.id]?.takeaway ?? lesson.intro) : lesson.intro,
         href: lessonHref(lesson, tab.id),
         terms: `${lesson.idea} ${lesson.caution} ${lesson.examples.map((example) => example.title).join(' ')} ${tab.id}`,
       })),
@@ -143,7 +143,7 @@ export function createSearchIndex(
         {
           title: `${algorithm.name} · Play`,
           group: 'Algorithms',
-          description: playFilms[algorithm.id].takeaway,
+          description: playFilms?.[algorithm.id]?.takeaway ?? lesson?.idea ?? algorithm.cue,
           href: `#/algorithms/${algorithm.id}/play`,
           terms: `${context} animation film motion replay reverse`,
         },

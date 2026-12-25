@@ -50,6 +50,7 @@
   },
   "dependencies": {
     "chart.js": "^4.5.1",
-    "motion": "^13.4.6"
+    "motion": "^13.4.6",
+    "three": "^0.188.0"
   }
 }

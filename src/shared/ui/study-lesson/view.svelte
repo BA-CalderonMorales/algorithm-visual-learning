@@ -6,6 +6,8 @@
   import StudyMath from '../math/view.svelte';
   import CancellationSum from '../../../discrete/telescoping/components/cancellation/view.svelte';
   import TabWorkspace from '../tab-workspace/view.svelte';
+  import LessonStepper from '../lesson-stepper/view.svelte';
+  import StudyCheckin from '../study-checkin/view.svelte';
   import AsymptoticRatio from '../../../complexity/asymptotic/components/ratio/view.svelte';
   import NavigationLink from '../navigation-link/view.svelte';
   import ReasoningDisclosure from '../reasoning-disclosure/view.svelte';
@@ -15,16 +17,12 @@
   let { lesson, view = 'understand', film, variants = [], legend = [], lab } = $props();
   import { createViewModel } from './view-model.svelte.ts';
   const vm = createViewModel(() => ({ lesson, view }));
+  const tabs = $derived(vm.lessonTabs.map((tab) => ({ ...tab, href: vm.lessonHref(lesson, tab.id) })));
 </script>
 
 <section class={classNames(styles, 'study-workspace')} aria-label="{lesson.title} lesson">
-  <TabWorkspace
-    tabs={vm.lessonTabs.map((tab) => ({ ...tab, href: vm.lessonHref(lesson, tab.id) }))}
-    selected={view}
-    label="{lesson.title} views"
-    controls="study-panel"
-    idPrefix="study-tab"
-  >
+  <LessonStepper {tabs} selected={view} label="{lesson.title} study steps" />
+  <TabWorkspace {tabs} selected={view} label="{lesson.title} views" controls="study-panel" idPrefix="study-tab">
     <div
       class={classNames(styles, 'study-panel')}
       role="tabpanel"
@@ -144,6 +142,12 @@
       {/if}
     </div>
   </TabWorkspace>
+  <StudyCheckin
+    topicKey="{lesson.domain}/{lesson.id}"
+    title={lesson.title}
+    href={vm.lessonHref(lesson, 'understand')}
+    domain={lesson.domain}
+  />
   <nav class={classNames(styles, 'study-connections')} aria-label="Related topics">
     {#each lesson.connections as link}<NavigationLink href={link.href} label={link.title} />{/each}
   </nav>

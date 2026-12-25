@@ -3,6 +3,8 @@
   import { classNames } from '../../shared/ui/class-names.ts';
   import IntroHeading from '../../shared/ui/intro-heading/view.svelte';
   import TabWorkspace from '../../shared/ui/tab-workspace/view.svelte';
+  import LessonStepper from '../../shared/ui/lesson-stepper/view.svelte';
+  import StudyCheckin from '../../shared/ui/study-checkin/view.svelte';
   import Player from '../../shared/playback/player/view.svelte';
   import { createViewModel } from './view-model.svelte.ts';
   import { pointerLegends, describeScene } from './story.ts';
@@ -29,6 +31,7 @@
     </header>
   </IntroHeading>
   <div class={classNames(styles, 'problem-workspace')}>
+    <LessonStepper tabs={vm.tabs} selected={view} label="{vm.lesson.title} study steps" />
     <TabWorkspace
       tabs={vm.tabs}
       selected={view}
@@ -87,6 +90,9 @@
                 <dd class={styles.scope}>{vm.lesson.cost}</dd>
               </div>
             </dl>
+            <div class={classNames(styles, 'next-step')}>
+              <NavigationLink href={vm.tabs[1].href} label="Watch the pointer trace" primary />
+            </div>
           </section>
         {:else}
           <section class={classNames(styles, 'reasoning')}>
@@ -98,6 +104,9 @@
                   <ReasoningDisclosure label="Check your reasoning" answer={check.answer} />
                 </article>{/each}
             </div>
+            <div class={classNames(styles, 'next-step')}>
+              <NavigationLink href={vm.tabs[0].href} label="Revisit the reasoning" />
+            </div>
           </section>
         {/if}
         {#if view !== 'implementations'}<footer class={classNames(styles, 'lesson-links')}>
@@ -108,5 +117,6 @@
           </footer>{/if}
       </div>
     </TabWorkspace>
+    <StudyCheckin topicKey="problems/{id}" title={vm.lesson.title} href={vm.tabs[0].href} domain="problems" />
   </div>
 {/if}

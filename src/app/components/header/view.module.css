@@ -405,6 +405,12 @@
     padding-inline: 0;
   }
 }
+@media (max-width: 720px), (pointer: coarse) {
+  .topbar.scope,
+  .domain-tabs.scope {
+    backdrop-filter: none;
+  }
+}
 @media (max-width: 460px) {
   .breadcrumb-item:not(.current-crumb).scope {
     display: none;

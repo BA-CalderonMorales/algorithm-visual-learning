@@ -21,6 +21,9 @@
   {#if vm.directoryView === 'explore'}
     <section class={classNames(styles, 'catalog')} aria-label="Sorting algorithms">
       <div class={classNames(styles, 'catalog-toolbar')}>
+        <p class={classNames(styles, 'catalog-count')} aria-live="polite">
+          Showing {vm.displayedAlgorithms.length} of 8 algorithms
+        </p>
         <label class={classNames(styles, 'search')}
           ><span class={styles.scope}>Filter</span><input
             class={styles.scope}

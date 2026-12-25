@@ -10,9 +10,7 @@ export default defineConfig(({ command, isPreview }) => ({
         codeSplitting: {
           groups: [
             { name: 'vendor-chart', test: /node_modules[\\/]chart\.js/ },
-            { name: 'problems-catalog', test: /src[\\/]problems[\\/](?!.*implementations[\\/])/ },
-            { name: 'structures-data', test: /src[\\/]structures[\\/]/ },
-            { name: 'playback-films', test: /src[\\/](?:shared[\\/]playback|algorithms[\\/][^/]+[\\/]film\.ts)/ },
+            { name: 'vendor-three', test: /node_modules[\\/]three/ },
           ],
         },
       },

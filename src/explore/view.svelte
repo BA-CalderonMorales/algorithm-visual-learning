@@ -4,6 +4,7 @@
   import NavigationLink from '../shared/ui/navigation-link/view.svelte';
   import styles from './view.module.css';
   import { classNames } from '../shared/ui/class-names.ts';
+  import { studyProgress } from '../shared/study/progress.svelte.ts';
   let { libraryDomain = 'home', view = 'explore', heroVisible = $bindable(false) } = $props();
   import { entries, resources } from './model.ts';
 </script>
@@ -24,6 +25,23 @@
     bind:heroVisible
   >
     {#if view === 'explore'}
+      {#if studyProgress.hasActivity}
+        <section class={classNames(styles, 'study-resume')} aria-label="Your study progress">
+          <div class={classNames(styles, 'resume-copy')}>
+            <span class={classNames(styles, 'resume-eyebrow')}>Study streak</span>
+            <p class={classNames(styles, 'resume-stats')}>
+              <strong class={styles.scope}>{studyProgress.confidentCount}</strong> confident ·
+              <strong class={styles.scope}>{studyProgress.reviewingCount}</strong> reviewing ·
+              <strong class={styles.scope}>{studyProgress.notedCount}</strong> notes saved
+            </p>
+          </div>
+          {#if studyProgress.recent}
+            <div class={classNames(styles, 'resume-action')}>
+              <NavigationLink href={studyProgress.recent.href} label="Continue: {studyProgress.recent.title}" primary />
+            </div>
+          {/if}
+        </section>
+      {/if}
       <section class={classNames(styles, 'library-rows')} aria-label="Learning domains">
         {#each entries as entry, index}
           <LibraryEntry {entry} number={index + 1} />

@@ -1,11 +1,13 @@
 import { findCatalogLesson, catalogHref } from '../../catalog/model.ts';
 import { describePatternMove } from './model.ts';
+import { studyProgress } from '../../../shared/study/progress.svelte.ts';
 export function createViewModel(props) {
+  const topicKey = $derived(`problems/${props().topic}`);
   const lesson = $derived(findCatalogLesson(props().topic));
   let step = $state(0);
   let choice = $state<number | null>(null);
   let submitted = $state(false);
-  let reflection = $state('');
+  const reflection = $derived(studyProgress.noteFor(topicKey));
   const offset = $derived((lesson?.id.length ?? 0) % 3);
   const options = $derived(lesson?.options.map((_, i) => lesson.options[(i + offset) % 3]) ?? []);
   const correct = $derived(choice !== null && (choice + offset) % 3 === lesson?.answer);
@@ -50,7 +52,7 @@ export function createViewModel(props) {
       return reflection;
     },
     set reflection(value) {
-      reflection = value;
+      studyProgress.setNote(topicKey, value);
     },
     move(delta) {
       step = Math.max(0, Math.min(lesson.trace.length - 1, step + delta));

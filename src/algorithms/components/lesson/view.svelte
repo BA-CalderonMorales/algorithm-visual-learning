@@ -3,6 +3,8 @@
   import styles from './view.module.css';
   import { classNames } from '../../../shared/ui/class-names.ts';
   import TabWorkspace from '../../../shared/ui/tab-workspace/view.svelte';
+  import LessonStepper from '../../../shared/ui/lesson-stepper/view.svelte';
+  import StudyCheckin from '../../../shared/ui/study-checkin/view.svelte';
   import WalkthroughFrame from '../walkthrough/view.svelte';
   import GrowthChart from '../growth/view.svelte';
   import Implementation from '../implementation/view.svelte';
@@ -17,6 +19,21 @@
   import { renderSelection } from '../../selection/components/play/renderer.ts';
   import { describeScene } from '../../selection/components/play/model.ts';
   let { vm } = $props();
+  const tabs = $derived(
+    [
+      ['understand', 'Understand'],
+      ['play', 'Play'],
+      ['walkthrough', 'Step-by-step'],
+      ['implementation', 'Implementations'],
+      ['practice', 'Practice'],
+      ['complexity', 'Complexity'],
+      ['growth', 'Growth'],
+    ].map(([id, label]) => ({
+      id,
+      label,
+      href: `#/algorithms/${vm.selectedAlgorithm.id}/${id === 'implementation' ? 'python/simple' : id}`,
+    })),
+  );
 </script>
 
 <IntroHeading title={vm.selectedAlgorithm.name} bind:visible={vm.heroVisible}>
@@ -38,20 +55,9 @@
   class={classNames(styles, 'algorithm-view standalone-view', { 'play-view': vm.algorithmView === 'play' })}
   aria-label="{vm.selectedAlgorithm.name} materials"
 >
+  <LessonStepper {tabs} selected={vm.algorithmView} label="{vm.selectedAlgorithm.name} study steps" />
   <TabWorkspace
-    tabs={[
-      ['understand', 'Understand'],
-      ['play', 'Play'],
-      ['walkthrough', 'Step-by-step'],
-      ['implementation', 'Implementations'],
-      ['practice', 'Practice'],
-      ['complexity', 'Complexity'],
-      ['growth', 'Growth'],
-    ].map(([id, label]) => ({
-      id,
-      label,
-      href: `#/algorithms/${vm.selectedAlgorithm.id}/${id === 'implementation' ? 'python/simple' : id}`,
-    }))}
+    {tabs}
     selected={vm.algorithmView}
     label="{vm.selectedAlgorithm.name} learning materials"
     idPrefix="algorithm-tab"
@@ -177,6 +183,26 @@
             </p>
           </article>
         {/if}
+        <dl class={classNames(styles, 'snapshot-grid')} aria-label="{vm.selectedAlgorithm.name} quick snapshot">
+          <div class={styles.scope}>
+            <dt class={styles.scope}>Lower bound</dt>
+            <dd class={styles.scope}>{vm.selectedAlgorithm.lower}</dd>
+          </div>
+          <div class={styles.scope}>
+            <dt class={styles.scope}>Upper bound</dt>
+            <dd class={styles.scope}>{vm.selectedAlgorithm.upper}</dd>
+          </div>
+          <div class={styles.scope}>
+            <dt class={styles.scope}>Auxiliary space</dt>
+            <dd class={styles.scope}>{vm.selectedLesson.space}</dd>
+          </div>
+        </dl>
+        {#if vm.selectedLesson.caution}
+          <p class={classNames(styles, 'caution')}>
+            <strong class={styles.scope}>Watch for this.</strong>
+            {vm.selectedLesson.caution}
+          </p>
+        {/if}
         <div class={classNames(styles, 'lesson-action')}>
           <NavigationLink
             href="#/algorithms/{vm.selectedAlgorithm.id}/walkthrough"
@@ -194,7 +220,8 @@
         <h2 class={styles.scope} id="practice-title">Predict before you reveal</h2>
         {#if vm.selectedLesson.practiceChecks}
           <p class={classNames(styles, 'practice-intro')}>
-            Work through the same four decisions you make in the algorithm: choose, scan, swap, then split.
+            {vm.selectedLesson.practiceIntro ??
+              'Work through these checkpoints in order and predict each answer before revealing the reasoning.'}
           </p>
           <div class={classNames(styles, 'practice-check-grid')}>
             {#each vm.selectedLesson.practiceChecks as check}
@@ -288,4 +315,10 @@
       <Implementation algorithm={vm.selectedAlgorithm} language={vm.implementationLanguage} />
     {/if}
   </TabWorkspace>
+  <StudyCheckin
+    topicKey="algorithms/{vm.selectedAlgorithm.id}"
+    title={vm.selectedAlgorithm.name}
+    href="#/algorithms/{vm.selectedAlgorithm.id}/understand"
+    domain="algorithms"
+  />
 </section>

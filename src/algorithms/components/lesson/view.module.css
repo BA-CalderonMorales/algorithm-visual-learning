@@ -8,7 +8,7 @@
 .worked-example > :global(p).scope {
   margin: 0;
   color: var(--theme-ink-muted, #b9bbc6);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.75;
 }
 .worked-example.scope {
@@ -22,14 +22,14 @@
   gap: 8px;
   margin-bottom: 11px;
   color: var(--theme-ink-muted, #aeb2bf);
-  font-size: 10px;
+  font-size: 12px;
 }
 .example-tag.scope {
-  padding: 4px 7px;
+  padding: 4px 8px;
   border: 1px solid var(--theme-border, #4d4665);
   border-radius: 0;
   color: var(--theme-ink-blue, #c6b5ff);
-  font-size: 9px;
+  font-size: 11px;
 }
 .worked-example :global(h2).scope {
   margin: 0 0 10px;
@@ -49,38 +49,64 @@
 }
 .case-label.scope {
   color: var(--theme-ink-blue, #c3b1ff);
-  font-size: 9px;
-  font-weight: 750;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .case-grid :global(p).scope {
   color: var(--theme-ink-muted, #aeb1bd);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.6;
 }
 .case-grid :global(b).scope {
   color: var(--theme-ink, #dcd5ef);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 :global(.example-grid) .worked-example :global(p).scope {
   margin: 0;
   color: var(--theme-ink-muted, #b9bbc6);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .caution.scope {
-  margin: 12px 0 0;
-  padding: 11px 13px;
+  margin: 4px 0 0;
+  padding: 12px 14px;
   border-left: 2px solid var(--orange);
   border-radius: 0;
-  background: var(--theme-surface-2, #32291f88);
-  color: var(--theme-ink-muted, #c9b9a8);
-  font-size: 10px;
+  background: var(--theme-surface-2, #25221e);
+  color: var(--theme-ink, #d5ccc0);
+  font-size: 13px;
   line-height: 1.7;
 }
 .caution :global(strong).scope {
   color: var(--theme-ink-orange, #ffd2a6);
+}
+.snapshot-grid.scope {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.snapshot-grid > :global(div).scope {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-border, #373a44);
+  background: var(--theme-surface-2, #202127);
+}
+.snapshot-grid :global(dt).scope {
+  color: var(--theme-ink-muted, #949ba8);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.snapshot-grid :global(dd).scope {
+  margin: 6px 0 0;
+  color: var(--theme-ink, #dce2ec);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 720px) {
   .case-grid.scope {
@@ -230,14 +256,14 @@
 .complexity-note.scope {
   margin: 7px 0 0;
   color: var(--theme-ink, #bbc0cd);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.75;
 }
 .learning-label.scope {
   color: var(--green);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .answer-reveal.scope {
@@ -249,19 +275,19 @@
 .practice-intro.scope {
   margin: 0;
   color: var(--theme-ink-muted, #aeb4c1);
-  font-size: 11px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
 }
 .practice-check-grid.scope {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .practice-check-card.scope {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 13px;
+  padding: 15px;
   border: 1px solid var(--theme-border, #383c47);
   border-radius: 0;
   background: linear-gradient(145deg, var(--theme-surface-2, #22242b), var(--theme-surface-1, #1d1e24));
@@ -269,15 +295,15 @@
 .practice-check-card :global(h3).scope {
   margin: 0;
   color: var(--theme-ink, #d9e7f8);
-  font-size: 11px;
+  font-size: 13px;
 }
 .practice-check-card .practice-prompt.scope {
-  margin-top: 7px;
-  font-size: 11px;
+  margin-top: 8px;
+  font-size: 13px;
 }
 .practice-check-card .answer-reveal.scope {
   margin-top: auto;
-  padding-top: 9px;
+  padding-top: 10px;
 }
 .practice-prompt.scope {
   max-width: 760px;
@@ -293,7 +319,7 @@
 }
 .algorithm-case-grid :global(article).scope {
   min-width: 0;
-  padding: 13px;
+  padding: 14px;
   border: 1px solid var(--theme-border, #3a3b45);
   border-radius: 0;
   background: var(--theme-surface-2, #202127);
@@ -301,7 +327,7 @@
 .algorithm-case-grid :global(p).scope {
   margin: 7px 0 0;
   color: var(--theme-ink, #c3c6d0);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.65;
 }
 .space-card.scope {
@@ -395,11 +421,11 @@
   padding-left: 25px;
 }
 .reasoning-steps :global(li).scope {
-  padding: 8px 10px;
+  padding: 9px 12px;
   border-left: 2px solid var(--theme-ink-muted, #647b9a);
-  background: #ffffff05;
+  background: var(--theme-surface-1, #191c22);
   color: var(--theme-ink, #c5c9d3);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .reasoning-steps :global(li) :global(b).scope {
@@ -411,41 +437,28 @@
   display: block;
 }
 @media (max-width: 720px) {
-  .algorithm-case-grid.scope {
+  .algorithm-case-grid.scope,
+  .snapshot-grid.scope,
+  .practice-check-grid.scope {
     grid-template-columns: 1fr;
   }
-}
-@media (max-width: 720px) {
   .understand-intro.scope {
     grid-template-columns: 1fr;
     align-items: start;
     gap: 12px;
   }
-}
-@media (max-width: 720px) {
   .understand-grid.scope {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-}
-@media (max-width: 720px) {
   .understand-point.scope {
     grid-template-columns: 30px minmax(0, 1fr);
   }
-}
-@media (max-width: 720px) {
   .learning-lead.scope {
-    font-size: 13px;
+    font-size: 14px;
   }
-}
-@media (max-width: 720px) {
   .algorithm-view.scope {
     height: auto;
-  }
-}
-@media (max-width: 720px) {
-  .practice-check-grid.scope {
-    grid-template-columns: 1fr;
   }
 }
 
