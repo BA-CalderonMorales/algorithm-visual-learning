@@ -286,6 +286,10 @@ export function createViewModel(props) {
       return split > 0 ? [text.slice(0, split), text.slice(split + 1)] : [text.slice(0, 10), text.slice(10)];
     },
     run,
+    applyPreset(value: string) {
+      raw = value;
+      run();
+    },
     choose(i) {
       choice = i;
       checked = false;

@@ -5,6 +5,8 @@
   import TabWorkspace from '../../shared/ui/tab-workspace/view.svelte';
   import LessonStepper from '../../shared/ui/lesson-stepper/view.svelte';
   import StudyCheckin from '../../shared/ui/study-checkin/view.svelte';
+  import FundamentalsBrief from '../../shared/ui/fundamentals-brief/view.svelte';
+  import IntuitionStage from '../../shared/ui/intuition-stage/view.svelte';
   import Player from '../../shared/playback/player/view.svelte';
   import { createViewModel } from './view-model.svelte.ts';
   import { pointerLegends, describeScene } from './story.ts';
@@ -62,6 +64,8 @@
           <section class={classNames(styles, 'reasoning')}>
             <h2 class={styles.scope}>{vm.lesson.question}</h2>
             <p class={classNames(styles, 'task')}>{vm.lesson.task}</p>
+            <FundamentalsBrief domain="problems" topic={id} />
+            <IntuitionStage domain="problems" topic={id} />
             <div class={classNames(styles, 'anchor')}>{vm.lesson.anchor}</div>
             <ol class={classNames(styles, 'flow')}>
               {#each vm.lesson.steps as step, index}<li class={styles.scope}>

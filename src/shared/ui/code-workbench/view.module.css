@@ -47,6 +47,23 @@
 .predict-toggle input.scope {
   min-height: 0;
 }
+.preset-bar.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+.preset-label.scope {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 4px;
+}
+.preset-chip.scope {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
 .workspace.scope {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

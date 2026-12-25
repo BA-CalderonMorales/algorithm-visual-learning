@@ -28,7 +28,7 @@
   max-width: 460px;
   margin: 0;
   color: var(--theme-ink-muted, #aeb4c1);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .growth-controls.scope {
@@ -36,21 +36,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-  padding: 11px 13px;
+  padding: 12px 14px;
   border: 1px solid var(--theme-border, #383b45);
   background: var(--theme-surface-2, #202127);
 }
 .growth-input.scope {
   display: grid;
   min-width: min(100%, 210px);
-  gap: 5px;
+  gap: 6px;
   color: var(--theme-ink-muted, #b7bdc9);
-  font-size: 10px;
+  font-size: 12px;
 }
 .growth-input :global(strong).scope {
   color: var(--theme-ink, #e3e6ed);
   font:
-    600 11px ui-monospace,
+    600 13px ui-monospace,
     SFMono-Regular,
     Consolas,
     monospace;
@@ -86,18 +86,18 @@
 .growth-key-title.scope {
   margin: 0 0 2px;
   color: var(--theme-ink-muted, #9fa5b2);
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .growth-case-toggle.scope {
   display: flex;
-  min-height: 24px;
+  min-height: 36px;
   align-items: center;
   gap: 8px;
   color: var(--theme-ink, #c6cad3);
-  font-size: 10px;
+  font-size: 12.5px;
   cursor: pointer;
 }
 .growth-case-toggle :global(input).scope {
@@ -128,24 +128,24 @@
 }
 .growth-operation :global(span).scope {
   color: var(--theme-ink-muted, #9298a6);
-  font-size: 9px;
+  font-size: 11px;
 }
 .growth-operation :global(strong).scope {
   color: var(--theme-ink, #e1e4ec);
-  font-size: 10px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .growth-formulas.scope {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .growth-formula.scope {
   display: flex;
   min-width: 0;
   align-items: flex-start;
   gap: 9px;
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--theme-border, #383b45);
   background: var(--theme-surface-2, #202127);
 }
@@ -156,22 +156,22 @@
 }
 .growth-formula :global(strong).scope {
   color: var(--theme-ink, #cdd1db);
-  font-size: 10px;
+  font-size: 12.5px;
 }
 .growth-assumption.scope {
   color: var(--theme-ink-muted, #b9bec9);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .growth-model-label.scope {
   color: var(--theme-ink-muted, #9298a6);
-  font-size: 9px;
+  font-size: 11px;
 }
 .growth-formula :global(code).scope {
   overflow-wrap: anywhere;
   color: var(--theme-ink-muted, #aeb8c9);
   font:
-    10px/1.45 ui-monospace,
+    12px/1.45 ui-monospace,
     SFMono-Regular,
     Consolas,
     monospace;
@@ -181,11 +181,11 @@
 }
 .growth-note.scope {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-left: 2px solid var(--theme-ink-orange, #f3bf5f);
-  background: var(--theme-surface-2, #302a1f66);
-  color: var(--theme-ink-muted, #bdc1ca);
-  font-size: 10px;
+  background: var(--theme-surface-2, #25221e);
+  color: var(--theme-ink, #d2d6e0);
+  font-size: 12.5px;
   line-height: 1.65;
 }
 @media (max-width: 720px) {

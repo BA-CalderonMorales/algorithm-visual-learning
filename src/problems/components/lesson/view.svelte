@@ -5,6 +5,8 @@
   import TabWorkspace from '../../../shared/ui/tab-workspace/view.svelte';
   import LessonStepper from '../../../shared/ui/lesson-stepper/view.svelte';
   import StudyCheckin from '../../../shared/ui/study-checkin/view.svelte';
+  import FundamentalsBrief from '../../../shared/ui/fundamentals-brief/view.svelte';
+  import IntuitionStage from '../../../shared/ui/intuition-stage/view.svelte';
   import NavigationLink from '../../../shared/ui/navigation-link/view.svelte';
   import CodeWorkbench from '../../../shared/ui/code-workbench/view.svelte';
   import MoveExplanation from '../../../shared/ui/move-explanation/view.svelte';
@@ -43,6 +45,8 @@
         {#if view === 'understand'}
           <h2 class={styles.scope}>What stays true?</h2>
           <p class={classNames(styles, 'invariant')}>{vm.lesson.invariant}</p>
+          <FundamentalsBrief domain="problems" {topic} />
+          <IntuitionStage domain="problems" {topic} />
           <h2 class={styles.scope}>A small example</h2>
           <p class={classNames(styles, 'example-lead')}>{vm.lesson.example}</p>
           <ol class={classNames(styles, 'steps')}>

@@ -43,6 +43,11 @@ export function createAmbientViewModel(props: () => { domain: string; topic: str
       const ny = (0.5 - event.clientY / window.innerHeight) * 2;
       controller?.setPointer(nx, ny);
     };
+    const onScroll = () => {
+      if (motionQuery.matches) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      controller?.setScroll(window.scrollY / maxScroll);
+    };
 
     const themeObserver = new MutationObserver(() => {
       controller?.setPalette(readAmbientPalette());
@@ -54,6 +59,7 @@ export function createAmbientViewModel(props: () => { domain: string; topic: str
 
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('dsa:study-pulse', onPulse);
     document.addEventListener('visibilitychange', onVisibility);
     motionQuery.addEventListener('change', onMotionChange);
@@ -84,6 +90,7 @@ export function createAmbientViewModel(props: () => { domain: string; topic: str
       themeObserver.disconnect();
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('dsa:study-pulse', onPulse);
       document.removeEventListener('visibilitychange', onVisibility);
       motionQuery.removeEventListener('change', onMotionChange);
