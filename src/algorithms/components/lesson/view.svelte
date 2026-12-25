@@ -5,6 +5,8 @@
   import TabWorkspace from '../../../shared/ui/tab-workspace/view.svelte';
   import LessonStepper from '../../../shared/ui/lesson-stepper/view.svelte';
   import StudyCheckin from '../../../shared/ui/study-checkin/view.svelte';
+  import FundamentalsBrief from '../../../shared/ui/fundamentals-brief/view.svelte';
+  import IntuitionStage from '../../../shared/ui/intuition-stage/view.svelte';
   import WalkthroughFrame from '../walkthrough/view.svelte';
   import GrowthChart from '../growth/view.svelte';
   import Implementation from '../implementation/view.svelte';
@@ -101,6 +103,8 @@
           </div>
           <p class={classNames(styles, 'learning-lead')}>{vm.selectedLesson.idea}</p>
         </header>
+        <FundamentalsBrief domain="algorithms" topic={vm.selectedAlgorithm.id} />
+        <IntuitionStage domain="algorithms" topic={vm.selectedAlgorithm.id} />
         <div
           class={classNames(styles, 'understand-grid')}
           aria-label="How to reason through {vm.selectedAlgorithm.name}"

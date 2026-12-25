@@ -30,6 +30,7 @@ export interface AmbientController {
   setDomain(domain: string): void;
   setPalette(palette: AmbientPalette): void;
   setPointer(nx: number, ny: number): void;
+  setScroll(ratio: number): void;
   setReducedMotion(reduced: boolean): void;
   setPaused(paused: boolean): void;
   triggerPulse(): void;
@@ -241,8 +242,10 @@ export function createAmbientScene(
 
   let pointerX = 0;
   let pointerY = 0;
+  let scrollRatio = 0;
   let camX = 0;
   let camY = 0;
+  let camZ = 14.5;
   let pulse = 0;
   let reduced = reducedMotion;
   let paused = document.hidden;
@@ -274,11 +277,15 @@ export function createAmbientScene(
     pulse = Math.max(0, pulse - dt * 1.4);
     const ease = reduced ? 1 : Math.min(1, dt * 2.8);
 
-    camX += (pointerX * 0.9 - camX) * (reduced ? 1 : Math.min(1, dt * 3));
-    camY += (pointerY * 0.55 - camY) * (reduced ? 1 : Math.min(1, dt * 3));
+    camX += (pointerX * 0.95 - camX) * (reduced ? 1 : Math.min(1, dt * 3));
+    const scrollGlide = reduced ? 0 : (0.5 - scrollRatio) * 1.45;
+    camY += (pointerY * 0.55 + scrollGlide - camY) * (reduced ? 1 : Math.min(1, dt * 3));
+    const targetZ = 14.5 - (reduced ? 0 : pulse * 0.75);
+    camZ += (targetZ - camZ) * (reduced ? 1 : Math.min(1, dt * 4));
     camera.position.x = camX;
     camera.position.y = camY;
-    camera.lookAt(0, 0, -2.5);
+    camera.position.z = camZ;
+    camera.lookAt(0, scrollGlide * 0.35, -2.5);
 
     const pulseScale = 1 + pulse * 0.14;
     for (let i = 0; i < count; i++) {
@@ -390,6 +397,9 @@ export function createAmbientScene(
     setPointer(nx, ny) {
       pointerX = nx;
       pointerY = ny;
+    },
+    setScroll(ratio) {
+      scrollRatio = Math.max(0, Math.min(1, ratio));
     },
     setReducedMotion(nextReduced) {
       reduced = nextReduced;

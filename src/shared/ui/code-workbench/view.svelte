@@ -49,6 +49,25 @@
         ><input class={styles.scope} type="checkbox" bind:checked={vm.predicting} />Predict before advancing</label
       >{/if}
   </form>
+  {#if !definition.size && !definition.followPointer}
+    <div class={classNames(styles, 'preset-bar')} role="group" aria-label="Quick input experiments">
+      <span class={classNames(styles, 'preset-label')}>Quick inputs:</span>
+      <button
+        type="button"
+        class={classNames(styles, 'preset-chip')}
+        onclick={() => vm.applyPreset(definition.input ?? '8, 3, 6, 2, 5')}>Default</button
+      >
+      <button type="button" class={classNames(styles, 'preset-chip')} onclick={() => vm.applyPreset('1, 2, 3, 4, 5')}
+        >Sorted</button
+      >
+      <button type="button" class={classNames(styles, 'preset-chip')} onclick={() => vm.applyPreset('9, 7, 5, 3, 1')}
+        >Reverse</button
+      >
+      <button type="button" class={classNames(styles, 'preset-chip')} onclick={() => vm.applyPreset('4, 2, 4, 1, 2')}
+        >Duplicates</button
+      >
+    </div>
+  {/if}
   <div class={classNames(styles, 'controls')} role="group" aria-label="Trace controls">
     <button
       class={styles.scope}

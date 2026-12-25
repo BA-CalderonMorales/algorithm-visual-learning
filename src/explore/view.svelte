@@ -42,6 +42,28 @@
           {/if}
         </section>
       {/if}
+      <ol class={classNames(styles, 'study-loop')} aria-label="Four-step study rhythm">
+        <li class={styles.scope}>
+          <span class={classNames(styles, 'loop-step')} aria-hidden="true">01</span>
+          <strong class={styles.scope}>Mental picture</strong>
+          <span class={classNames(styles, 'loop-detail')}>Ground the idea before the formula</span>
+        </li>
+        <li class={styles.scope}>
+          <span class={classNames(styles, 'loop-step')} aria-hidden="true">02</span>
+          <strong class={styles.scope}>Poke the 3D toy</strong>
+          <span class={classNames(styles, 'loop-detail')}>Flip sorted vs. reverse inputs live</span>
+        </li>
+        <li class={styles.scope}>
+          <span class={classNames(styles, 'loop-step')} aria-hidden="true">03</span>
+          <strong class={styles.scope}>Trace every move</strong>
+          <span class={classNames(styles, 'loop-detail')}>Step code alongside state changes</span>
+        </li>
+        <li class={styles.scope}>
+          <span class={classNames(styles, 'loop-step')} aria-hidden="true">04</span>
+          <strong class={styles.scope}>Predict &amp; check in</strong>
+          <span class={classNames(styles, 'loop-detail')}>Test yourself and save notes locally</span>
+        </li>
+      </ol>
       <section class={classNames(styles, 'library-rows')} aria-label="Learning domains">
         {#each entries as entry, index}
           <LibraryEntry {entry} number={index + 1} />

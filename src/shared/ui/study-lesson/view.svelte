@@ -8,6 +8,8 @@
   import TabWorkspace from '../tab-workspace/view.svelte';
   import LessonStepper from '../lesson-stepper/view.svelte';
   import StudyCheckin from '../study-checkin/view.svelte';
+  import FundamentalsBrief from '../fundamentals-brief/view.svelte';
+  import IntuitionStage from '../intuition-stage/view.svelte';
   import AsymptoticRatio from '../../../complexity/asymptotic/components/ratio/view.svelte';
   import NavigationLink from '../navigation-link/view.svelte';
   import ReasoningDisclosure from '../reasoning-disclosure/view.svelte';
@@ -57,6 +59,8 @@
               <h2 class={styles.scope}>{lesson.question}</h2>
               <p class={styles.scope}>{lesson.idea}</p>
             </div>
+            <FundamentalsBrief domain={lesson.domain} topic={lesson.id} />
+            {#if !lesson.trace}<IntuitionStage domain={lesson.domain} topic={lesson.id} />{/if}
             <div class={classNames(styles, 'study-anchor')}>
               <StudyMath expression={lesson.anchor} />
               <p class={styles.scope}>{lesson.anchorLabel}</p>

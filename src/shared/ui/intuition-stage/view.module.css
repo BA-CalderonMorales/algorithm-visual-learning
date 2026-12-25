@@ -1,0 +1,241 @@
+.scope {
+}
+.intuition-stage.scope {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 10px 0 14px;
+  border: 1px solid var(--theme-border, #3e4350);
+  border-radius: 0;
+  background: var(--theme-surface-1, #191b22);
+}
+.stage-head.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--theme-border, #353945);
+  background: var(--theme-surface-2, #20222a);
+}
+.stage-eyebrow.scope {
+  margin: 0 0 3px;
+  color: var(--theme-ink-green, #65d9b0);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.stage-head :global(h3).scope {
+  margin: 0;
+  color: var(--theme-ink, #edf1f8);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.preset-row.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-btn.scope {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--theme-border, #434857);
+  border-radius: 0;
+  background: var(--theme-surface-1, #191b22);
+  color: var(--theme-ink-muted, #aeb5c4);
+  font-size: 12px;
+  cursor: pointer;
+}
+.preset-btn:hover.scope {
+  border-color: var(--theme-ink-blue, #79b7ff);
+  color: var(--theme-ink, #f2f5fb);
+}
+.preset-btn.active.scope {
+  border-color: var(--theme-ink-blue, #68aafc);
+  background: var(--theme-fill-blue, #24476c);
+  color: var(--theme-ink, #f2f5fb);
+  font-weight: 600;
+}
+.preset-btn:focus-visible.scope,
+.ctrl-btn:focus-visible.scope {
+  outline: 2px solid var(--theme-ink-blue, #79b7ff);
+  outline-offset: 2px;
+}
+.stage-canvas.scope {
+  position: relative;
+  height: clamp(185px, 26vh, 250px);
+  width: 100%;
+  min-width: 0;
+  background: var(--theme-surface-0, #13151a);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.stage-canvas:active.scope {
+  cursor: grabbing;
+}
+.orbit-hint.scope {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 1;
+  padding: 3px 7px;
+  border: 1px solid var(--theme-border, #3c404c);
+  background: var(--theme-surface-1, #191b22);
+  color: var(--theme-ink-muted, #9ea5b5);
+  font-size: 11px;
+  pointer-events: none;
+}
+.block-strip.scope {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--theme-border, #353945);
+  background: var(--theme-surface-1, #181a20);
+}
+.block-pill.scope {
+  min-width: 34px;
+  padding: 4px 9px;
+  border: 1px solid var(--theme-border, #434857);
+  background: var(--theme-surface-2, #22252e);
+  color: var(--theme-ink, #e8ecf4);
+  text-align: center;
+  font:
+    600 12px/1.3 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
+.role-active.scope {
+  border-color: var(--theme-ink-blue, #68aafc);
+  background: var(--theme-fill-blue, #24476c);
+}
+.role-pivot.scope {
+  border-color: var(--theme-ink-orange, #ffbd82);
+  background: var(--theme-fill-orange, #3c2e1f);
+}
+.role-settled.scope {
+  border-color: var(--theme-ink-green, #65d9b0);
+  background: var(--theme-fill-green, #1c3a32);
+}
+.role-compare.scope {
+  border-color: var(--theme-ink-purple, #baa4ff);
+  background: var(--theme-fill-purple, #2d2542);
+}
+.role-alert.scope {
+  border-color: var(--theme-ink-red, #ff7c87);
+  background: var(--theme-fill-red, #482129);
+}
+.role-muted.scope {
+  color: var(--theme-ink-muted, #949ba8);
+}
+.stage-narration.scope {
+  padding: 12px 16px;
+  border-top: 1px solid var(--theme-border, #353945);
+  background: var(--theme-surface-2, #1f222a);
+}
+.narration-meta.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.narration-meta :global(strong).scope {
+  color: var(--theme-ink, #edf1f8);
+  font-size: 13.5px;
+}
+.step-badge.scope {
+  color: var(--theme-ink-muted, #9ea5b5);
+  font:
+    600 11.5px/1 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.stage-narration :global(p).scope {
+  margin: 6px 0 0;
+  color: var(--theme-ink, #cdd3df);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.stage-footer.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--theme-border, #353945);
+  background: var(--theme-surface-1, #191b22);
+}
+.stage-controls.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ctrl-btn.scope {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--theme-border, #434857);
+  border-radius: 0;
+  background: var(--theme-surface-2, #242730);
+  color: var(--theme-ink, #e8ecf4);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ctrl-btn.primary.scope {
+  border-color: var(--theme-ink-blue, #68aafc);
+  background: var(--theme-fill-blue, #24476c);
+  font-weight: 600;
+}
+.ctrl-btn:hover:not(:disabled).scope {
+  border-color: var(--theme-ink-blue, #79b7ff);
+}
+.ctrl-btn:disabled.scope {
+  opacity: 0.45;
+  cursor: default;
+}
+.stage-metrics.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 0;
+}
+.stage-metrics > :global(div).scope {
+  display: grid;
+  gap: 2px;
+}
+.stage-metrics :global(dt).scope {
+  color: var(--theme-ink-muted, #949ba8);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.stage-metrics :global(dd).scope {
+  margin: 0;
+  color: var(--theme-ink, #edf1f8);
+  font:
+    650 13px/1.2 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
+@media (max-width: 700px) {
+  .stage-head.scope,
+  .stage-narration.scope,
+  .stage-footer.scope {
+    padding: 10px 12px;
+  }
+  .stage-controls.scope {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
